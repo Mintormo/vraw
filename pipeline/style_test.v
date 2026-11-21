@@ -1,5 +1,7 @@
 module pipeline
 
+import math
+
 fn st_px(r u16, g u16, b u16, p Params) (int, int, int) {
 	src := [r, g, b]
 	mut dst := []u8{len: 3}
@@ -59,5 +61,29 @@ fn test_styles_look() {
 	for k in style_keys {
 		r, g, b := st_px(9000, 9000, 9000, Params{ dither: false, style: style_by_key(k) })
 		assert r == g && g == b
+	}
+}
+
+// Кривая профиля (призрак в «Кривых») - та же, что делает пайплайн с
+// серым: камерная кривая и контраст стиля, по тону после гаммы
+fn test_profile_curve_matches_apply() {
+	assert profile_curve([]f32{}, Style{}, 5) == [f32(0), 0.25, 0.5, 0.75, 1]
+	mut cam := []f32{len: 256}
+	for i in 0 .. 256 {
+		cam[i] = f32(255) * math.powf(f32(i) / 255, 0.8)
+	}
+	for k in style_keys {
+		s := style_by_key(k)
+		for curve in [[]f32{}, cam] {
+			prof := profile_curve(curve, s, 256)
+			for x in [u16(800), 3000, 9000, 20000, 45000] {
+				v, _, _ := st_px(x, x, x, Params{ dither: false, curve: curve, style: s })
+				t := gamma_lut[x]
+				i := int(t)
+				f := t - f32(i)
+				want := (prof[i] * (1 - f) + prof[if i < 255 { i + 1 } else { 255 }] * f) * 255
+				assert math.abs(f32(v) - want) < 1.5, '${k} ${curve.len} ${x}: ${v} vs ${want}'
+			}
+		}
 	}
 }

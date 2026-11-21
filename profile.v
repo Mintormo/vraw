@@ -35,6 +35,7 @@ fn set_profile(mut st State, idx int) {
 	st.edit.use_curve = idx > 0
 	st.edit.profile = if idx >= 2 { pipeline.style_keys[idx - 2] } else { '' }
 	st.edit = with_derived(st.edit, st.look, st.cam)
+	sync_curve_editor(mut st) // кривая профиля - призраком в «Кривых»
 	st.tone_fx()
 	record(mut st, 'profile', i18n.trf('Профиль: {0}', '${profile_names()[idx]}'), false)
 }

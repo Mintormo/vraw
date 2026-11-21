@@ -500,6 +500,7 @@ fn build_open(mut st State, mut app vgui.App, mut cv vgui.Canvas, mut hist vgui.
 			key:   it.key
 			state: with_derived(it.state, st.look, st.cam)
 		})
+		sync_curve_editor(mut st) // кривая профиля этого кадра
 		show_viewer(mut cv, mut placeholder)
 		sync_view_bg(mut st)
 		// Что поменяли за время загрузки (и шумодав из сайдкара)

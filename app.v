@@ -1306,8 +1306,13 @@ fn curves_to_params(mut st State) {
 	st.edit.params.tc_b = tone_lut(st.edit.curve_pts[3])
 }
 
+// Узлов у призрака кривой профиля: шаг 8 тонов - монотонный сплайн
+// редактора проходит через них без заметной ошибки
+const profile_ghost_n = 33
+
 // sync_curve_editor показывает в редакторе кривую выбранного канала его
-// цветом, изменённые кривые остальных каналов - полупрозрачными призраками.
+// цветом, изменённые кривые остальных каналов - полупрозрачными призраками,
+// кривую профиля - серым призраком.
 fn sync_curve_editor(mut st State) {
 	if isnil(st.curve_ed) {
 		return
@@ -1316,6 +1321,17 @@ fn sync_curve_editor(mut st State) {
 	ed.set_points(st.edit.curve_pts[st.curve_ch])
 	ed.curve_color = st.pal.hue(curve_colors[st.curve_ch])
 	ed.clear_ghosts()
+	// Кривая профиля (камерная «как JPEG» и контраст стиля) - основа, на
+	// которую ложатся кривые пользователя: серым призраком под ними
+	prof := pipeline.profile_curve(st.edit.params.curve, st.edit.params.style, profile_ghost_n)
+	mut prof_pts := []vgui.CurvePoint{cap: prof.len}
+	for i, y in prof {
+		prof_pts << vgui.CurvePoint{f32(i) / f32(prof.len - 1), y}
+	}
+	if !vgui.curve_is_identity(prof_pts) {
+		col := st.pal.secondary
+		ed.add_ghost(prof_pts, vgui.Color{col.r, col.g, col.b, 170})
+	}
 	for c in 0 .. 4 {
 		if c != st.curve_ch && !vgui.curve_is_identity(st.edit.curve_pts[c]) {
 			col := st.pal.hue(curve_colors[c])
