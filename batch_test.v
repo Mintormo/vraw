@@ -117,7 +117,8 @@ fn nice_of_thread(l LoadLevel) int {
 fn test_apply_load_thread() {
 	before := C.getpriority(0, u32(C.gettid()))
 	t := spawn nice_of_thread(load_level('low'))
-	assert t.wait() == 19
+	nice := t.wait()
+	assert nice == 19
 	assert C.getpriority(0, u32(C.gettid())) == before
 }
 
