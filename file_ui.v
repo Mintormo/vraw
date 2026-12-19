@@ -578,6 +578,12 @@ fn build_layout(mut st State, mut app vgui.App, mut win vgui.Window, mut cv vgui
 	// (при масштабе интерфейса - той же логической высоты, uiscale.v)
 	vsplit.ratio = scaled_strip_ratio(strip_start_ratio(st.settings.strip_top), st.settings.strip_top,
 		ui_k)
+	st.grid.other_share = if st.settings.strip_top { vsplit.ratio } else { 1 - vsplit.ratio }
+	if st.settings.strip_grid {
+		vsplit.ratio = if st.settings.strip_top { grid_share } else { 1 - grid_share }
+	} else {
+		st.grid.other_share = grid_share
+	}
 	vsplit.on_resize = fn [mut st] (r f32) {
 		fit_strip_items(mut st)
 	}

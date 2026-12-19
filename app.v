@@ -106,6 +106,7 @@ mut:
 	strip_bar     &vgui.HBox     = unsafe { nil }
 	strip_info    &vgui.Label    = unsafe { nil }
 	strip_rating  &vgui.Rating   = unsafe { nil } // звёзды открытого кадра над лентой (rating.v)
+	grid PhotoGrid
 	strip_toggle  &vgui.Button   = unsafe { nil }
 	strip_open    bool           = true
 	thumb_gen     int

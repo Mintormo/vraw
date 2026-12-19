@@ -761,8 +761,11 @@ fn strip_thumbs(mut st State) {
 	n := st.shown.len
 	iw := if strip.item_width > 0 { strip.item_width } else { f32(100) }
 	vw := strip.bounds.w - 2 * strip.pad
-	vis := if vw > 0 { int(vw / iw) + 2 } else { strip_vis_guess }
+	mut vis := if vw > 0 { int(vw / iw) + 2 } else { strip_vis_guess }
 	mut first := int(strip.scroll_x / iw)
+	if grid_visible(st) && st.grid.cols > 0 {
+		first, vis = st.grid.window()
+	}
 	if first < 0 {
 		first = 0
 	}
@@ -1085,6 +1088,7 @@ fn sync_strip(mut st State) {
 	ensure_head(mut st, st.frame_idx) // подпись и отбор - по сайдкару
 	mut strip := st.strip
 	strip.set_selected(row_of(st, st.frame_idx)) // не прошёл фильтр - без выделения
+	st.grid.anchor = strip.selected
 	for i, f in st.frames {
 		if isnil(f.name) {
 			continue
@@ -1209,7 +1213,14 @@ fn center_strip(mut st State) {
 	defer {
 		strip_thumbs(mut st)
 	}
-	row := row_of(st, st.frame_idx)
+	if grid_visible(st) {
+		st.grid.reveal(st.strip.selected, st.shown.len)
+		return
+	}
+	center_strip_row(mut st, row_of(st, st.frame_idx))
+}
+
+fn center_strip_row(mut st State, row int) {
 	if isnil(st.strip) || row < 0 {
 		return
 	}
@@ -1247,6 +1258,7 @@ fn layout_strip(mut st State) {
 	mut v := st.viewer
 	mut sp := st.vsplit
 	mut sb := st.strip_box
+	sync_grid_controls(mut st)
 	v.clear()
 	sp.clear_first()
 	sp.clear_second()
@@ -1264,7 +1276,11 @@ fn layout_strip(mut st State) {
 	sb.add(st.strip_bar)
 	top := st.settings.strip_top
 	if st.strip_open {
-		sb.add(st.strip, flex: 1)
+		if st.settings.strip_grid {
+			sb.add(st.grid.canvas, flex: 1)
+		} else {
+			sb.add(st.strip, flex: 1)
+		}
 		strip_min := strip_bar_h + 80 + 2 * strip_box_pad
 		if top {
 			sp.min_first = strip_min
@@ -1278,7 +1294,11 @@ fn layout_strip(mut st State) {
 			sp.set_second(sb)
 		}
 		v.add(sp, flex: 1)
-		fit_strip_items(mut st)
+		if grid_visible(st) {
+			center_strip(mut st)
+		} else {
+			fit_strip_items(mut st)
+		}
 	} else if top {
 		v.add(sb)
 		v.add(st.view_area, flex: 1)
@@ -1399,6 +1419,8 @@ fn build_strip(mut st State, mut app vgui.App, win &vgui.Window, open_file fn (s
 	strip_bar.add(strip_rating)
 	strip_bar.add(filter_cb)
 	strip_bar.add(strip_refresh)
+	build_photo_grid(mut st, mut wh)
+	strip_bar.add(st.grid.toggle)
 	strip_bar.add(strip_toggle)
 	st.strip_bar = strip_bar
 	// ←/→, Home/End - соседний, первый, последний кадр (если фокус не у

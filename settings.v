@@ -16,6 +16,7 @@ struct Settings {
 mut:
 	viewer_bg  string = 'dark' // ключ из bg_keys
 	strip_open bool   = true
+	strip_grid bool // миниатюры в несколько рядов
 	theme      string = 'dark' // ключ из theme_keys (themes.v)
 	// масштаб интерфейса, % (uiscale.v; 0 - старый файл без поля, 100%)
 	ui_scale int = 100
@@ -177,6 +178,7 @@ fn settings_from(s Settings) Settings {
 	return Settings{
 		viewer_bg:  bg_keys[bg_index(s.viewer_bg)]
 		strip_open: s.strip_open
+		strip_grid: s.strip_grid
 		theme:      theme_keys[theme_index(s.theme)]
 		ui_scale:   ui_scale_pct(s.ui_scale)
 		lang:       if i18n.known(s.lang) { s.lang } else { '' }

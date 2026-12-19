@@ -235,6 +235,13 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 		set_strip_visible(mut st, v)
 	}
 	st.m_strip = m_strip
+	mut m_grid := vgui.menu_checkbox(i18n.tr('Сетка'), st.settings.strip_grid)
+	m_grid.shortcut = 'G'
+	m_grid.on_toggle = fn [mut st] (v bool) {
+		set_photo_grid(mut st, v)
+	}
+	st.grid.menu = m_grid
+	avail_add(mut st, .frames, [m_grid])
 	// Обновить ленту: файлы, скопированные в папку во время работы
 	mut m_refresh := vgui.menu_action(i18n.tr('Обновить ленту'))
 	m_refresh.shortcut = 'F5'
@@ -325,12 +332,12 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 	// Вид гистограммы (histogram.v)
 	m_hist, hist_items := hist_menu(mut st)
 	bar.add_menu(i18n.tr('Вид'), [m_fit, m_z50, m_z100, m_z200, m_zoom, vgui.menu_separator(), m_split,
-		m_sbs, m_pair, m_swap, m_jpeg, m_clipwarn, m_focus, m_hist, m_mask, m_info, m_nav, vgui.menu_separator(), m_full, m_strip, m_refresh, m_top, m_panel, m_left, m_bg, m_themes])
+		m_sbs, m_pair, m_swap, m_jpeg, m_clipwarn, m_focus, m_hist, m_mask, m_info, m_nav, vgui.menu_separator(), m_full, m_strip, m_grid, m_refresh, m_top, m_panel, m_left, m_bg, m_themes])
 	view_ids := ['view.fit', 'view.z50', 'view.z100', 'view.z200', 'view.zoom', 'view.split',
 		'view.sbs', 'view.pair', 'view.swap', 'view.jpeg', 'view.clipwarn', 'view.focus', 'view.mask', 'view.info', 'view.nav', 'view.full',
-		'view.strip', 'view.refresh', 'view.top', 'view.panel', 'view.left']
+		'view.strip', 'view.grid', 'view.refresh', 'view.top', 'view.panel', 'view.left']
 	view_items := [m_fit, m_z50, m_z100, m_z200, m_zoom, m_split, m_sbs, m_pair, m_swap, m_jpeg,
-		m_clipwarn, m_focus, m_mask, m_info, m_nav, m_full, m_strip, m_refresh, m_top, m_panel, m_left]
+		m_clipwarn, m_focus, m_mask, m_info, m_nav, m_full, m_strip, m_grid, m_refresh, m_top, m_panel, m_left]
 	for i, id in view_ids {
 		mut it := view_items[i]
 		hk_add(mut st, id, 'Вид', mut it)
