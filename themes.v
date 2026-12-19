@@ -169,6 +169,10 @@ fn paint_ui(mut st State, th vgui.Theme) {
 		mut s := st.hsplit
 		s.bar_color = p.divider
 	}
+	if !isnil(st.side_split) {
+		mut s := st.side_split
+		s.bar_color = p.divider
+	}
 	if !isnil(st.vsplit) {
 		mut s := st.vsplit
 		s.bar_color = p.divider

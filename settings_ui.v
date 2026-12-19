@@ -423,7 +423,7 @@ fn build_iface_tab(mut st State, mut u SettingsUi, mut dw vgui.Window) (&vgui.VB
 	mut top_cb := vgui.combo_box()
 	top_cb.set_items(i18n.tr_all(strip_side_names))
 	top_cb.on_change = fn [mut st] (i int, _ string) {
-		set_strip_top(mut st, i == 1)
+		set_strip_position(mut st, i)
 	}
 	u.top_cb = top_cb
 	// Кадры подпапок: лента перечитывается сразу. Глубина - одной цифрой
@@ -534,7 +534,7 @@ fn sync_iface(mut u SettingsUi, s &Settings) {
 	mut sck := u.strip_ck
 	sck.checked = !s.no_strip
 	mut tcb := u.top_cb
-	tcb.set_selected(if s.strip_top { 1 } else { 0 })
+	tcb.set_selected(s.strip_position())
 	tcb.enabled = !s.no_strip
 	mut dck := u.subdirs_ck
 	dck.checked = s.strip_subdirs

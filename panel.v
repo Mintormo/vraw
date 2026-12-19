@@ -2,8 +2,8 @@ module main
 
 // Раскладка окна по настройкам (settings.v, окно «Настройки - Интерфейс»,
 // меню «Вид»): какие разделы правой панели видны и в каком порядке,
-// с какой стороны панель инструментов, где лента кадров (снизу или
-// сверху), видны ли панель и лента.
+// с какой стороны панель инструментов, где лента кадров (снизу, сверху
+// или сбоку), видны ли панель и лента.
 // Разделы - секции аккордеона: виджеты создаются один раз в main
 // (panel_add), раскладка пересобирает только список секций (layout_panel).
 // Скрытый раздел только не показан - его настройки кадра действуют.
@@ -42,7 +42,7 @@ const panel_sections = [
 ]
 
 const panel_side_names = ['Справа', 'Слева']
-const strip_side_names = ['Снизу', 'Сверху']
+const strip_side_names = ['Снизу', 'Сверху', 'Слева', 'Справа']
 
 // Поля вокруг снимка (в полноэкранном режиме - без полей)
 const view_pad = f32(16)
@@ -318,15 +318,34 @@ fn set_fullscreen(mut st State, on bool) {
 	layout_strip(mut st)
 }
 
-// set_strip_top - лента сверху или снизу; высота ленты сохраняется
-fn set_strip_top(mut st State, top bool) {
-	if st.settings.strip_top == top {
+fn (s &Settings) side_strip() bool {
+	return s.strip_side in ['left', 'right']
+}
+
+fn (s &Settings) strip_position() int {
+	return match s.strip_side {
+		'left' { 2 }
+		'right' { 3 }
+		else { if s.strip_top { 1 } else { 0 } }
+	}
+}
+
+// Порядок как в strip_side_names. У верхней и нижней ленты общий
+// вертикальный сплиттер, его высота сохраняется и при уходе вбок.
+fn set_strip_position(mut st State, pos int) {
+	if pos < 0 || pos >= strip_side_names.len || pos == st.settings.strip_position() {
 		return
 	}
-	st.settings.strip_top = top
-	if !isnil(st.vsplit) {
+	top := pos == 1
+	if st.settings.strip_top != top && !isnil(st.vsplit) {
 		mut sp := st.vsplit
 		sp.ratio = 1 - sp.ratio
+	}
+	st.settings.strip_top = top
+	st.settings.strip_side = match pos {
+		2 { 'left' }
+		3 { 'right' }
+		else { '' }
 	}
 	save_settings(st.settings)
 	layout_strip(mut st)

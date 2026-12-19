@@ -605,6 +605,8 @@ fn strip_cell(mut st State, idx int) &StripCell {
 	}
 	mut name := vgui.label('')
 	name.align = .center
+	name.clip = true
+	name.elide = true
 	name.font_size = 12
 	name.color = st.pal.secondary
 	mut cell := vgui.create_vbox_fill()
@@ -640,7 +642,7 @@ fn load_folder(mut st State, dir string, cur_path string, mut app vgui.App) {
 		name.text = os.file_name(p)
 		// Кадр из подпапки - её путь в подсказке ячейки
 		sub := frame_subdir(dir, p)
-		cell.tooltip = if sub != '' { os.join_path(sub, os.file_name(p)) } else { '' }
+		cell.tooltip = if sub != '' { os.join_path(sub, name.text) } else { name.text }
 		name.font_style = .regular
 		name.color = st.pal.secondary
 		clear_thumb(mut cv)
@@ -763,7 +765,7 @@ fn strip_thumbs(mut st State) {
 	vw := strip.bounds.w - 2 * strip.pad
 	mut vis := if vw > 0 { int(vw / iw) + 2 } else { strip_vis_guess }
 	mut first := int(strip.scroll_x / iw)
-	if grid_visible(st) && st.grid.cols > 0 {
+	if grid_canvas_visible(st) && st.grid.cols > 0 {
 		first, vis = st.grid.window()
 	}
 	if first < 0 {
@@ -1140,6 +1142,7 @@ fn strip_info_text(mut st State) {
 		text += i18n.trf('  ·  выделено {0}', '${n}')
 	}
 	info.text = text
+	info.tooltip = text // в боковой панели длинная подпись может не поместиться
 	// Звёзды над лентой - оценка открытого кадра (set_value - без колбэка)
 	if !isnil(st.strip_rating) {
 		mut r := st.strip_rating
@@ -1213,7 +1216,7 @@ fn center_strip(mut st State) {
 	defer {
 		strip_thumbs(mut st)
 	}
-	if grid_visible(st) {
+	if grid_canvas_visible(st) {
 		st.grid.reveal(st.strip.selected, st.shown.len)
 		return
 	}
@@ -1244,74 +1247,116 @@ fn center_strip_row(mut st State, row int) {
 	strip.scroll_x = x
 }
 
-// layout_strip собирает область просмотра: без папки или с лентой,
-// скрытой целиком (strip_on), - только область снимка
-// (view_area); лента открыта - вертикальный сплиттер «снимок |
-// полоса + лента» (лента сверху - наоборот, settings.strip_top); скрыта - снимок и под ним панель с одной полосой
-// («Развернуть ленту»). Пересборка через clear + add: VBox.remove в vgui
-// не работает.
+// Для узкой боковой панели подпись и фильтр получают по отдельному
+// ряду. Виджеты общие, их состояние при перестановке не меняется.
+fn layout_strip_bar(mut st State) {
+	mut bar := st.strip_bar
+	mut sb := st.strip_box
+	bar.clear()
+	if st.settings.side_strip() {
+		sb.add(st.strip_info)
+		sb.add(st.filter_cb)
+		bar.set_spacing(4)
+		bar.add(st.strip_rating, flex: 1)
+	} else {
+		bar.set_spacing(8)
+		bar.add(st.strip_info, flex: 1)
+		bar.add(st.strip_rating)
+		bar.add(st.filter_cb)
+	}
+	bar.add(st.strip_refresh)
+	bar.add(st.grid.toggle)
+	bar.add(st.strip_toggle)
+	sb.add(bar)
+}
+
+// layout_strip собирает снимок и панель кадров в одном из четырёх
+// положений. Боковая панель имеет свой горизонтальный разделитель.
 fn layout_strip(mut st State) {
 	if isnil(st.viewer) || isnil(st.strip) || isnil(st.strip_bar) || isnil(st.vsplit)
 		|| isnil(st.view_area) {
 		return
 	}
 	mut v := st.viewer
-	mut sp := st.vsplit
 	mut sb := st.strip_box
+	side := st.settings.side_strip()
+	first := st.settings.strip_top || st.settings.strip_side == 'left'
+	st.grid.anchor = st.strip.selected
 	sync_grid_controls(mut st)
 	v.clear()
-	sp.clear_first()
-	sp.clear_second()
+	mut vertical := st.vsplit
+	vertical.clear_first()
+	vertical.clear_second()
+	mut horizontal := st.side_split
+	horizontal.clear_first()
+	horizontal.clear_second()
+	mut fold := st.side_fold
+	fold.clear()
 	sb.clear()
 	if !isnil(st.m_strip) {
 		mut m := st.m_strip
 		m.checked = strip_on(st)
 	}
-	// Без папки или лента скрыта целиком (F6; в полноэкранном режиме -
-	// своя видимость, strip_on) - только снимок
 	if st.frames.len == 0 || !strip_on(st) {
 		v.add(st.view_area, flex: 1)
 		return
 	}
-	sb.add(st.strip_bar)
-	top := st.settings.strip_top
-	if st.strip_open {
-		if st.settings.strip_grid {
-			sb.add(st.grid.canvas, flex: 1)
-		} else {
-			sb.add(st.strip, flex: 1)
+	mut b := st.strip_toggle
+	edge := if side { st.settings.strip_side } else if first { 'top' } else { 'bottom' }
+	b.icon_name = 'panel-${edge}-' + if st.strip_open { 'close' } else { 'open' }
+	b.tooltip = if st.strip_open { i18n.tr('Свернуть ленту') } else { i18n.tr('Развернуть ленту') }
+	if side && !st.strip_open {
+		// В свёрнутом виде вдоль края остаётся кнопка раскрытия.
+		sb.add(b)
+		if first {
+			fold.add(sb)
 		}
-		strip_min := strip_bar_h + 80 + 2 * strip_box_pad
-		if top {
-			sp.min_first = strip_min
-			sp.min_second = view_min_h
-			sp.set_first(sb)
-			sp.set_second(st.view_area)
-		} else {
-			sp.min_first = view_min_h
-			sp.min_second = strip_min
-			sp.set_first(st.view_area)
-			sp.set_second(sb)
+		fold.add(st.view_area, flex: 1)
+		if !first {
+			fold.add(sb)
 		}
-		v.add(sp, flex: 1)
-		if grid_visible(st) {
-			center_strip(mut st)
-		} else {
-			fit_strip_items(mut st)
-		}
-	} else if top {
-		v.add(sb)
-		v.add(st.view_area, flex: 1)
-	} else {
-		v.add(st.view_area, flex: 1)
-		v.add(sb)
+		v.add(fold, flex: 1)
+		return
 	}
-	if !isnil(st.strip_toggle) {
-		// Значок - панель со стрелкой к краю окна (свернуть) или от него
-		mut b := st.strip_toggle
-		side := if top { 'top' } else { 'bottom' }
-		b.icon_name = 'panel-${side}-' + if st.strip_open { 'close' } else { 'open' }
-		b.tooltip = if st.strip_open { i18n.tr('Свернуть ленту') } else { i18n.tr('Развернуть ленту') }
+	layout_strip_bar(mut st)
+	if !st.strip_open {
+		if first {
+			v.add(sb)
+		}
+		v.add(st.view_area, flex: 1)
+		if !first {
+			v.add(sb)
+		}
+		return
+	}
+	if grid_canvas_visible(st) {
+		sb.add(st.grid.canvas, flex: 1)
+	} else {
+		sb.add(st.strip, flex: 1)
+	}
+	mut sp := if side { horizontal } else { vertical }
+	strip_min := if side { f32(210) } else { strip_bar_h + 80 + 2 * strip_box_pad }
+	view_min := if side { f32(180) } else { view_min_h }
+	if side {
+		w := if st.settings.strip_grid { st.side_grid_w } else { st.side_width }
+		sp.set_keep(if first { vgui.SplitKeep.first } else { vgui.SplitKeep.second }, w)
+	}
+	if first {
+		sp.min_first = strip_min
+		sp.min_second = view_min
+		sp.set_first(sb)
+		sp.set_second(st.view_area)
+	} else {
+		sp.min_first = view_min
+		sp.min_second = strip_min
+		sp.set_first(st.view_area)
+		sp.set_second(sb)
+	}
+	v.add(sp, flex: 1)
+	if grid_canvas_visible(st) {
+		center_strip(mut st)
+	} else {
+		fit_strip_items(mut st)
 	}
 }
 
@@ -1413,16 +1458,20 @@ fn build_strip(mut st State, mut app vgui.App, win &vgui.Window, open_file fn (s
 		set_rating(mut st, v)
 	}
 	st.strip_rating = strip_rating
-	mut strip_bar := vgui.create_hbox_fill()
-	strip_bar.set_spacing(8)
-	strip_bar.add(strip_info, flex: 1)
-	strip_bar.add(strip_rating)
-	strip_bar.add(filter_cb)
-	strip_bar.add(strip_refresh)
+	st.strip_refresh = strip_refresh
+	st.strip_bar = vgui.create_hbox_fill()
 	build_photo_grid(mut st, mut wh)
-	strip_bar.add(st.grid.toggle)
-	strip_bar.add(strip_toggle)
-	st.strip_bar = strip_bar
+	st.side_fold = vgui.create_hbox_fill()
+	mut side := vgui.splitter_horizontal()
+	side.bar_size = 3
+	side.on_resize = fn [mut st] (_ f32) {
+		if st.settings.strip_grid {
+			st.side_grid_w = st.side_split.keep_size
+		} else {
+			st.side_width = st.side_split.keep_size
+		}
+	}
+	st.side_split = side
 	// ←/→, Home/End - соседний, первый, последний кадр (если фокус не у
 	// ползунка: его стрелки двигают значение)
 	// Кадрирование: Enter - применить, Esc - отменить правки режима

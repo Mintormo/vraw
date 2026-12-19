@@ -1,6 +1,7 @@
 module main
 
 import math
+import os
 import i18n
 import vgui
 
@@ -17,6 +18,7 @@ mut:
 	canvas      &vgui.Canvas   = unsafe { nil }
 	toggle      &vgui.Button   = unsafe { nil }
 	menu        &vgui.MenuItem = unsafe { nil }
+	single      bool // боковая лента использует тот же холст в один столбец
 	cols        int
 	width       f32
 	height      f32
@@ -30,7 +32,7 @@ mut:
 fn (mut g PhotoGrid) resize(w f32, h f32) {
 	g.view_w = w
 	space := math.max(f32(1), w - grid_scrollbar)
-	g.cols = math.max(1, int(space / grid_width))
+	g.cols = if g.single { 1 } else { math.max(1, int(space / grid_width)) }
 	g.width = space / g.cols
 	g.height = (g.width - 16) * 2 / 3 + strip_name_h + 22
 	g.view_h = h
@@ -78,8 +80,9 @@ fn sync_grid_controls(mut st State) {
 	}
 }
 
-fn grid_visible(st &State) bool {
-	return st.settings.strip_grid && strip_on(st) && st.strip_open && st.frames.len > 0
+// Сетка и вертикальная лента рисуются на общем холсте.
+fn grid_canvas_visible(st &State) bool {
+	return (st.settings.strip_grid || st.settings.side_strip()) && strip_on(st) && st.strip_open && st.frames.len > 0
 }
 
 fn set_photo_grid(mut st State, active bool) {
@@ -97,7 +100,7 @@ fn set_photo_grid(mut st State, active bool) {
 	save_settings(st.settings)
 	layout_strip(mut st)
 	sync_settings_ui(mut st)
-	if !active {
+	if !grid_canvas_visible(st) {
 		center_strip_row(mut st, st.strip.selected)
 		strip_thumbs(mut st)
 	}
@@ -160,10 +163,15 @@ fn (g &PhotoGrid) thumb(n int) (f32, f32) {
 
 fn grid_input(mut st State, ev &vgui.CanvasInputEvent) {
 	mut g := &st.grid
-	if !grid_visible(st) || g.cols == 0 { return }
+	if !grid_canvas_visible(st) || g.cols == 0 { return }
 	n := st.shown.len
 	x := ev.fx * g.canvas.bounds.w
 	y := ev.fy * g.view_h
+	if ev.kind in [.hover, .enter, .leave] {
+		i := frame_of_row(st, g.hit(x, y, n))
+		g.canvas.tooltip = if ev.kind != .leave && i >= 0 { st.frames[i].cell.tooltip } else { '' }
+		return
+	}
 	mut offset := g.scroll
 	if ev.kind == .wheel {
 		offset -= ev.wheel_y * g.height / 2
@@ -189,15 +197,44 @@ fn grid_input(mut st State, ev &vgui.CanvasInputEvent) {
 	} else {
 		return
 	}
+	g.canvas.tooltip = ''
 	g.scroll = clampf(offset, 0, g.limit(n))
 	strip_thumbs(mut st)
+}
+
+// Сокращаем середину имени, чтобы остались видны номер кадра и расширение.
+// Ширину измеряем тем же шрифтом, которым Label рисует текущую подпись.
+fn grid_caption(mut ctx vgui.RenderContext, name &vgui.Label) string {
+	width := name.bounds.w - 2 * name.pad
+	font := ctx.get_font(name.font_style, name.font_size)
+	if ctx.measure_text_with_font(name.text, font).x <= width {
+		return name.text
+	}
+	ext := os.file_ext(name.text)
+	base := name.text[..name.text.len - ext.len].runes()
+	mut best := '…' + ext
+	mut lo := 1
+	mut hi := base.len - 1
+	for lo <= hi {
+		keep := (lo + hi) / 2
+		part := base[..(keep + 1) / 2].string() + '…' + base[base.len - keep / 2..].string() + ext
+		if ctx.measure_text_with_font(part, font).x <= width {
+			best = part
+			lo = keep + 1
+		} else {
+			hi = keep - 1
+		}
+	}
+	return best
 }
 
 fn draw_photo_grid(mut st State, mut ctx vgui.RenderContext) {
 	mut g := &st.grid
 	b := g.canvas.bounds
 	if b.w <= grid_scrollbar || b.h <= 0 { return }
-	if g.cols == 0 || g.view_h != b.h || g.view_w != b.w {
+	single := !st.settings.strip_grid
+	if g.cols == 0 || g.view_h != b.h || g.view_w != b.w || g.single != single {
+		g.single = single
 		g.resize(b.w, b.h)
 		g.reveal(st.strip.selected, st.shown.len)
 		strip_thumbs(mut st)
@@ -219,10 +256,13 @@ fn draw_photo_grid(mut st State, mut ctx vgui.RenderContext) {
 		cv.draw(mut ctx)
 		mut name := f.name
 		name.bounds = vgui.Rect{x + 6, y + g.height - strip_name_h - 8, g.width - 12, strip_name_h}
+		full := name.text
+		name.text = grid_caption(mut ctx, name)
 		color := name.color
 		if selected { name.color = ctx.theme.eff_lb_row_sel_text() }
 		name.draw(mut ctx)
 		name.color = color
+		name.text = full
 	}
 	if g.limit(st.shown.len) > 0 {
 		top, h := g.thumb(st.shown.len)
@@ -249,7 +289,7 @@ fn build_photo_grid(mut st State, mut win vgui.Window) {
 	}
 	st.grid.toggle = b
 	win.add_event_filter(fn [mut st, cv] (ev &vgui.GuiEvent) bool {
-		if ev.typ != .key_down || !cv.focused || !grid_visible(st) || ev.ctrl() || ev.alt() {
+		if ev.typ != .key_down || !cv.focused || !grid_canvas_visible(st) || ev.ctrl() || ev.alt() {
 			return false
 		}
 		if ev.keycode == vgui.sdl_k_return {

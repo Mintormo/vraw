@@ -268,7 +268,7 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 	st.m_full = m_full
 	mut m_top := vgui.menu_checkbox(i18n.tr('Лента сверху'), st.settings.strip_top)
 	m_top.on_toggle = fn [mut st] (v bool) {
-		set_strip_top(mut st, v)
+		set_strip_position(mut st, if v { 1 } else { 0 })
 	}
 	st.m_top = m_top
 	// Пересветы и провалы (clipping.v): J - оба сразу, как в Lightroom

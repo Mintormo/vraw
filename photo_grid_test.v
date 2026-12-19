@@ -49,6 +49,20 @@ fn test_grid_selection_and_scroll() ! {
 	b := st.grid.canvas.bounds
 	assert b.y > 200 && b.h > 0
 	assert st.grid.cols == 5
+	// Длинная подпись не закрашивает промежуток между соседними ячейками.
+	mut caption := st.frames[1].name
+	full := 'Fujifilm X-T5 - длинное имя снимка в высоком разрешении 012345.RAF'
+	caption.text = full
+	t.redraw()
+	assert caption.text == full
+	short := grid_caption(mut t.win.ctx, caption)
+	assert short.starts_with('Fu') && short.contains('…') && short.ends_with('45.RAF')
+	font := t.win.ctx.get_font(caption.font_style, caption.font_size)
+	assert t.win.ctx.measure_text_with_font(short, font).x <= caption.bounds.w - 2 * caption.pad
+	pixels := t.capture()
+	for y in int(caption.bounds.y) .. int(caption.bounds.y + caption.bounds.h) {
+		assert pixels.px(int(b.x + 2 * st.grid.width), y) == st.pal.viewer
+	}
 	t.click(b.x + st.grid.width + 10, b.y + 20)
 	assert strip_selection(st) == [1]
 	t.click_mods(b.x + 3 * st.grid.width + 10, b.y + 20, vgui.sdl_kmod_shift)
@@ -61,7 +75,7 @@ fn test_grid_selection_and_scroll() ! {
 	assert st.frame_idx == 8
 	t.dbl_click(b.x + 10, b.y + 20)
 	assert st.frame_idx == 0
-	assert grid_visible(st)
+	assert grid_canvas_visible(st)
 	t.wheel(b.x + 50, b.y + 20, -3)
 	assert st.grid.scroll > 0
 	t.key(vgui.sdl_k_end, 0)
@@ -86,4 +100,39 @@ fn test_grid_selection_and_scroll() ! {
 	t.click_widget(st.grid.toggle)
 	assert st.filter == 'picked'
 	assert strip_selection(st) == [5]
+
+	// Боковая лента остаётся одноколоночной даже при большой ширине.
+	set_filter(mut st, 'all')
+	set_strip_position(mut st, 2)
+	t.redraw()
+	assert st.grid.canvas.bounds.x < 30
+	assert st.grid.cols == 1
+	assert st.grid.canvas.bounds.h > 400
+	t.click(st.grid.canvas.bounds.x + 30, st.grid.canvas.bounds.y + 20)
+	t.key(vgui.sdl_k_down, 0)
+	assert strip_selection(st) == [1]
+	t.wheel(st.grid.canvas.bounds.x + 30, st.grid.canvas.bounds.y + 20, -3)
+	assert st.grid.scroll > 0
+	set_strip_position(mut st, 3)
+	t.redraw()
+	assert st.grid.canvas.bounds.x > 500
+	assert strip_selection(st) == [1]
+	t.click_widget(st.grid.toggle)
+	t.redraw()
+	assert st.grid.cols == 2
+	assert strip_selection(st) == [1]
+	t.click_widget(st.strip_toggle)
+	t.redraw()
+	assert !st.strip_open
+	assert st.strip_toggle.bounds.x > 700
+	t.click_widget(st.strip_toggle)
+	t.redraw()
+	assert st.strip_open && st.grid.cols == 2
+	set_strip_position(mut st, 1)
+	t.redraw()
+	assert st.grid.canvas.bounds.y < 100
+	t.click_widget(st.grid.toggle)
+	t.redraw()
+	assert st.strip.bounds.y < 100
+	assert strip_selection(st) == [1]
 }

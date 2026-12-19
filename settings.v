@@ -96,6 +96,7 @@ mut:
 	no_strip     bool
 	panel_left   bool
 	strip_top    bool // лента кадров над снимком
+	strip_side   string // left/right для боковой панели, иначе положение задаёт strip_top
 	// лента кадров (browser.v): и кадры подпапок - до глубины subdir_depth
 	// (1 - только дочерние; 0 - старый файл без поля, subdir_depth_default)
 	strip_subdirs bool
@@ -209,7 +210,8 @@ fn settings_from(s Settings) Settings {
 		no_panel:     s.no_panel
 		no_strip:     s.no_strip
 		panel_left:   s.panel_left
-		strip_top:    s.strip_top
+		strip_top:    s.strip_top && !s.side_strip()
+		strip_side:   if s.side_strip() { s.strip_side } else { '' }
 		strip_subdirs: s.strip_subdirs
 		subdir_depth:  if s.subdir_depth > 0 { subdir_depth(s.subdir_depth) } else { 0 }
 		panel_order:  panel_order_from(s.panel_order)

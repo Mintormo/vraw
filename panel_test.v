@@ -56,3 +56,14 @@ fn test_panel_settings_roundtrip() {
 	assert old.panel_order == panel_default_order()
 	assert old.panel_hidden.len == 0
 }
+
+fn test_side_strip_settings() ! {
+	for side in ['left', 'right'] {
+		s := Settings{ strip_side: side, strip_grid: true }
+		back := settings_from(json2.decode[Settings](json2.encode(s))!)
+		assert back.strip_side == side && back.strip_grid
+		assert back.strip_position() == if side == 'left' { 2 } else { 3 }
+	}
+	assert settings_from(Settings{ strip_side: 'unknown' }).strip_position() == 0
+	assert settings_from(Settings{ strip_top: true }).strip_position() == 1
+}
