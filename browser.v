@@ -1423,8 +1423,19 @@ fn build_strip(mut st State, mut app vgui.App, win &vgui.Window, open_file fn (s
 			}
 		})
 	}
+	// При зажатой кнопке Canvas поглощает и клавиши до оконных hotkey.
+	// Только во время жеста пипетки перехватываем Esc до холста.
+	wh.add_event_filter(fn [mut st] (ev &vgui.GuiEvent) bool {
+		if ev.typ == .key_down && ev.keycode == vgui.sdl_k_escape && st.curve_drag.idx >= 0 {
+			set_curve_pick(mut st, false)
+			return true
+		}
+		return false
+	})
 	wh.bind_hotkey('Escape', fn [mut st] () {
-		if st.horizon {
+		if st.curve_pick {
+			set_curve_pick(mut st, false)
+		} else if st.horizon {
 			st.horizon = false
 			st.crop_drag = CropDrag{}
 			sync_crop_ui(mut st)

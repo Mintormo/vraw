@@ -1447,6 +1447,9 @@ fn sync_mask_ui(mut st State) {
 	if st.mask_sel >= st.edit.params.masks.len {
 		st.mask_sel = st.edit.params.masks.len - 1
 	}
+	if mask_valid(st) {
+		set_curve_pick(mut st, false)
+	}
 	if isnil(st.mask_ui) {
 		return
 	}

@@ -255,6 +255,7 @@ fn refresh_history(mut st State) {
 // обновляют st.edit и подписи), чекбоксы напрямую (set_checked
 // on_change не зовёт), кривые - точки + таблицы + редактор.
 fn set_edit(mut st State, e EditState) {
+	st.curve_drag = CurveDrag{}
 	st.suppress = true
 	for b in st.binds {
 		mut sl := b.sl

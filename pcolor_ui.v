@@ -56,6 +56,7 @@ fn set_pc_pick(mut st State, on bool) {
 	}
 	st.pc_pick = v
 	if v {
+		set_curve_pick(mut st, false)
 		if st.wb_pick {
 			set_wb_pick(mut st, false)
 		}

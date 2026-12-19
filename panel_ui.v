@@ -304,7 +304,7 @@ fn curve_rows(mut st State, mut cv vgui.Canvas, mut hist vgui.Canvas) []SectionR
 		st.edit.curve_pts[st.curve_ch] = ed.points.clone()
 		curves_to_params(mut st)
 		apply_pipeline(mut st, mut cv, mut hist)
-		record(mut st, 'curve${st.curve_ch}', i18n.trf('Кривая {0}', '${curve_names[st.curve_ch]}'), false)
+		record_curve(mut st)
 	}
 	// Обработчик ставится на только что созданную кнопку. НЕ через
 	// `mut b := массив[c]; b.on_click = fn ...` - это ошибка компилятора V:
@@ -329,6 +329,13 @@ fn curve_rows(mut st State, mut cv vgui.Canvas, mut hist vgui.Canvas) []SectionR
 		st.curve_btns << b
 		ch_row.add(b, flex: 1)
 	}
+	mut pick := icon_button('pipette', i18n.tr('Пипетка кривых: тяните вверх или вниз на снимке (Esc - выйти)'))
+	pick.on_click = fn [mut st] () {
+		set_curve_pick(mut st, !st.curve_pick)
+	}
+	st.curve_pick_btn = pick
+	sync_curve_pick(mut st)
+	ch_row.add(pick)
 	mut curve_reset := reset_button(i18n.tr('Сбросить кривую канала'))
 	curve_reset.on_click = fn [mut st, mut cv, mut hist] () {
 		st.edit.curve_pts[st.curve_ch] = identity_curve()

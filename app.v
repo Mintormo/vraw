@@ -55,6 +55,9 @@ mut:
 	prep_done    fn (PrepResult) = unsafe { nil } // приём результата в главном потоке
 	// Тональные кривые: точки - в edit.curve_pts, редактор показывает
 	// выбранный канал (curve_ch), остальные - призраками
+	curve_pick bool
+	curve_pick_btn &vgui.Button = unsafe { nil }
+	curve_drag CurveDrag
 	curve_ch  int
 	curve_ed  &vgui.CurveEditor = unsafe { nil }
 	curve_btns []&vgui.Button // кнопки RGB/R/G/B, активная - стиль accent
@@ -525,6 +528,7 @@ fn apply_pipeline(mut st State, mut cv vgui.Canvas, mut hist vgui.Canvas) {
 	// «После» шторки до/после пишет ba_apply в конце; показ резкости
 	// выходит раньше - старый буфер не должен вернуться на холст
 	st.ba_after = []u8{}
+	sync_curve_pick(mut st)
 	ensure_geom(mut st, mut cv)
 	npix := st.gw * st.gh
 	if (st.edit.params.haze != 0 || st.haze_show) && st.haze.d.len != npix {
@@ -1556,6 +1560,9 @@ fn main() {
 		}
 		// Режим удаления пятен (spots_ui.v): щелчок - пятно, круги тянутся
 		if spot_input(mut st, ev) {
+			return
+		}
+		if curve_pick_input(mut st, ev) {
 			return
 		}
 		// Ручки выделенного градиентного фильтра (masks.v)

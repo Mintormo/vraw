@@ -103,6 +103,7 @@ LTO после кадрирования были пустые превью и г
 ниже); `panel_ui.v` — секции панели (`lens_nr_rows`, `tone_rows`,
 `curve_rows`, `hsl_rows`, `sharp_rows`, `haze_rows`, `fx_rows`,
 `history_rows`) и сборка панели (`build_panel`, `PanelItems`);
+`curve_pick.v` — пипетка кривых на снимке (`curve_pick_test.v`);
 `menu_ui.v` — меню окна (`build_menu`, `MenuActions`); `file_ui.v` —
 открытие кадра и итог загрузки (`build_open`), открыть/закрыть/удалить
 отклонённые (`file_actions`), экспорт (`build_export`), «Сброс» и

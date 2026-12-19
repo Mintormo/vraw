@@ -116,6 +116,9 @@ fn sync_wb_mode(mut st State) {
 // set_wb_pick - режим пипетки: кнопка подсвечена, на снимке - кружок
 // пятна; щелчок левой кнопкой по нейтрали задаёт ББ
 fn set_wb_pick(mut st State, on bool) {
+	if on {
+		set_curve_pick(mut st, false)
+	}
 	st.wb_pick = on
 	if on && st.pc_pick {
 		set_pc_pick(mut st, false)

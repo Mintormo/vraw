@@ -64,6 +64,7 @@ fn file_actions(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Ca
 		crop_leave(mut st)
 		spot_leave(mut st)
 		pc_leave(mut st)
+		sync_curve_pick(mut st)
 		st.mask_sel = -1
 		st.mask_part = -1
 		st.mask_drag = MaskDrag{}
@@ -397,6 +398,7 @@ fn build_open(mut st State, mut app vgui.App, mut cv vgui.Canvas, mut hist vgui.
 		crop_leave(mut st)
 		spot_leave(mut st)
 		pc_leave(mut st)
+		sync_curve_pick(mut st)
 		st.mask_sel = -1
 		st.mask_part = -1
 		st.mask_drag = MaskDrag{}

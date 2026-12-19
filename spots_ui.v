@@ -109,6 +109,7 @@ fn set_spot_mode(mut st State, on bool) {
 		if st.crop_mode {
 			set_crop_mode(mut st, false)
 		}
+		set_curve_pick(mut st, false)
 		set_wb_pick(mut st, false)
 		if st.pc_pick {
 			set_pc_pick(mut st, false)
