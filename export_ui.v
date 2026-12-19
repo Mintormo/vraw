@@ -19,6 +19,8 @@ import i18n
 struct ExportCtl {
 mut:
 	cancel  Flag
+	bracket_folder string
+	bracket_gen int
 	src     string
 	dst     string
 	fmt     imgio.Format

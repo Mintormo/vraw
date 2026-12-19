@@ -714,5 +714,12 @@
  "Очистить": "Tühjenda",
  "Очистить историю": "Tühjenda ajalugu",
  "Очистить историю: удалить все правки кадра": "Tühjenda ajalugu: kustuta kõik foto muudatused",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Kas kustutada kõik foto muudatused ja ajalugu? Foto taastub algsel kujul, muudatusi ei saa tagasi."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Kas kustutada kõik foto muudatused ja ajalugu? Foto taastub algsel kujul, muudatusi ei saa tagasi.",
+ "Брекетинг экспозиции (HDR)...": "Särikahveldus (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automaatne joondamine ja topeltkujutiste eemaldamine",
+ "Создать DNG": "Loo DNG",
+ "Выберите RAW с разной экспозицией": "Vali erineva säriga RAW-failid",
+ "Несовместимые кадры": "Ühildumatud kaadrid",
+ "Нет данных об экспозиции": "Säriandmed puuduvad",
+ "Не удалось совместить кадры": "Kaadreid ei saanud joondada"
 }

@@ -714,5 +714,12 @@
  "Очистить": "Löschen",
  "Очистить историю": "Verlauf löschen",
  "Очистить историю: удалить все правки кадра": "Verlauf löschen: alle Bearbeitungen des Fotos entfernen",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Alle Bearbeitungen des Fotos und den Verlauf löschen? Das Foto kehrt zum Original zurück, die Bearbeitungen sind nicht wiederherstellbar."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Alle Bearbeitungen des Fotos und den Verlauf löschen? Das Foto kehrt zum Original zurück, die Bearbeitungen sind nicht wiederherstellbar.",
+ "Брекетинг экспозиции (HDR)...": "Belichtungsreihe (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatische Ausrichtung und Geisterbildkorrektur",
+ "Создать DNG": "DNG erstellen",
+ "Выберите RAW с разной экспозицией": "RAWs mit unterschiedlicher Belichtung auswählen",
+ "Несовместимые кадры": "Inkompatible Aufnahmen",
+ "Нет данных об экспозиции": "Belichtungsdaten fehlen",
+ "Не удалось совместить кадры": "Aufnahmen konnten nicht ausgerichtet werden"
 }

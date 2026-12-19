@@ -714,5 +714,12 @@
  "Очистить": "Golește",
  "Очистить историю": "Golește istoricul",
  "Очистить историю: удалить все правки кадра": "Golește istoricul: șterge toate ajustările fotografiei",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Ștergeți toate ajustările fotografiei și istoricul? Fotografia revine la aspectul original; ajustările nu vor mai putea fi restaurate."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Ștergeți toate ajustările fotografiei și istoricul? Fotografia revine la aspectul original; ajustările nu vor mai putea fi restaurate.",
+ "Брекетинг экспозиции (HDR)...": "Bracketing de expunere (HDR)...",
+ "Автовыравнивание и подавление двоения": "Aliniere automată și eliminarea imaginilor fantomă",
+ "Создать DNG": "Creează DNG",
+ "Выберите RAW с разной экспозицией": "Selectați fișiere RAW cu expuneri diferite",
+ "Несовместимые кадры": "Fotografii incompatibile",
+ "Нет данных об экспозиции": "Lipsesc datele de expunere",
+ "Не удалось совместить кадры": "Nu s-au putut alinia fotografiile"
 }

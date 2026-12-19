@@ -714,5 +714,12 @@
  "Очистить": "Tyhjennä",
  "Очистить историю": "Tyhjennä historia",
  "Очистить историю: удалить все правки кадра": "Tyhjennä historia: poista kaikki kuvan muokkaukset",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Poistetaanko kaikki kuvan muokkaukset ja historia? Kuva palaa alkuperäiseksi; muokkauksia ei voi palauttaa."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Poistetaanko kaikki kuvan muokkaukset ja historia? Kuva palaa alkuperäiseksi; muokkauksia ei voi palauttaa.",
+ "Брекетинг экспозиции (HDR)...": "Valotuksen haarukointi (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automaattinen kohdistus ja haamukuvien poisto",
+ "Создать DNG": "Luo DNG",
+ "Выберите RAW с разной экспозицией": "Valitse eri valotuksilla otettuja RAW-kuvia",
+ "Несовместимые кадры": "Yhteensopimattomat kuvat",
+ "Нет данных об экспозиции": "Valotustiedot puuttuvat",
+ "Не удалось совместить кадры": "Kuvien kohdistus epäonnistui"
 }

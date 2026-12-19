@@ -714,5 +714,12 @@
  "Очистить": "Vymazať",
  "Очистить историю": "Vymazať históriu",
  "Очистить историю: удалить все правки кадра": "Vymazať históriu: zmazať všetky úpravy snímky",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Zmazať všetky úpravy snímky a históriu? Snímka sa vráti do pôvodnej podoby, úpravy nebude možné obnoviť."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Zmazať všetky úpravy snímky a históriu? Snímka sa vráti do pôvodnej podoby, úpravy nebude možné obnoviť.",
+ "Брекетинг экспозиции (HDR)...": "Expozičný bracketing (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatické zarovnanie a odstránenie duchov",
+ "Создать DNG": "Vytvoriť DNG",
+ "Выберите RAW с разной экспозицией": "Vyberte súbory RAW s rôznou expozíciou",
+ "Несовместимые кадры": "Nekompatibilné snímky",
+ "Нет данных об экспозиции": "Chýbajú údaje o expozícii",
+ "Не удалось совместить кадры": "Snímky sa nepodarilo zarovnať"
 }

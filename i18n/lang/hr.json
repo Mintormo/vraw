@@ -714,5 +714,12 @@
  "Очистить": "Očisti",
  "Очистить историю": "Očisti povijest",
  "Очистить историю: удалить все правки кадра": "Očisti povijest: izbriši sve promjene snimke",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Izbrisati sve promjene snimke i povijest? Snimka se vraća izvornom izgledu, promjene neće biti moguće vratiti."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Izbrisati sve promjene snimke i povijest? Snimka se vraća izvornom izgledu, promjene neće biti moguće vratiti.",
+ "Брекетинг экспозиции (HDR)...": "Niz ekspozicija (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatsko poravnanje i uklanjanje dvostrukih slika",
+ "Создать DNG": "Izradi DNG",
+ "Выберите RAW с разной экспозицией": "Odaberite RAW snimke s različitim ekspozicijama",
+ "Несовместимые кадры": "Nekompatibilne snimke",
+ "Нет данных об экспозиции": "Nedostaju podaci o ekspoziciji",
+ "Не удалось совместить кадры": "Poravnanje snimaka nije uspjelo"
 }

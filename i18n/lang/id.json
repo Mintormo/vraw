@@ -714,5 +714,12 @@
  "Очистить": "Bersihkan",
  "Очистить историю": "Bersihkan riwayat",
  "Очистить историю: удалить все правки кадра": "Bersihkan riwayat: hapus semua penyesuaian foto",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Hapus semua penyesuaian foto dan riwayatnya? Foto kembali ke tampilan aslinya; penyesuaian tidak bisa dikembalikan."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Hapus semua penyesuaian foto dan riwayatnya? Foto kembali ke tampilan aslinya; penyesuaian tidak bisa dikembalikan.",
+ "Брекетинг экспозиции (HDR)...": "Bracketing pencahayaan (HDR)...",
+ "Автовыравнивание и подавление двоения": "Penyelarasan otomatis dan penghilangan bayangan ganda",
+ "Создать DNG": "Buat DNG",
+ "Выберите RAW с разной экспозицией": "Pilih file RAW dengan pencahayaan berbeda",
+ "Несовместимые кадры": "Foto tidak kompatibel",
+ "Нет данных об экспозиции": "Data pencahayaan tidak tersedia",
+ "Не удалось совместить кадры": "Foto tidak dapat diselaraskan"
 }

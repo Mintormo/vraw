@@ -714,5 +714,12 @@
  "Очистить": "Išvalyti",
  "Очистить историю": "Išvalyti istoriją",
  "Очистить историю: удалить все правки кадра": "Išvalyti istoriją: ištrinti visus nuotraukos pakeitimus",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Ištrinti visus nuotraukos pakeitimus ir istoriją? Nuotrauka grįš į pradinę išvaizdą, pakeitimų atkurti nebus galima."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Ištrinti visus nuotraukos pakeitimus ir istoriją? Nuotrauka grįš į pradinę išvaizdą, pakeitimų atkurti nebus galima.",
+ "Брекетинг экспозиции (HDR)...": "Ekspozicijų serija (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatinis lygiavimas ir dvigubų vaizdų šalinimas",
+ "Создать DNG": "Kurti DNG",
+ "Выберите RAW с разной экспозицией": "Pasirinkite skirtingos ekspozicijos RAW failus",
+ "Несовместимые кадры": "Nesuderinami kadrai",
+ "Нет данных об экспозиции": "Trūksta ekspozicijos duomenų",
+ "Не удалось совместить кадры": "Nepavyko sulygiuoti kadrų"
 }

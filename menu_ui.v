@@ -35,6 +35,7 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 	reset_tone := acts.reset_tone
 	auto_tone_fn := acts.auto_tone
 	mut m_export := acts.m_export
+	mut m_bracket := bracket_menu(mut st, mut app, win, mut nm)
 	// Сочетания клавиш пунктов обрабатывает само меню (MenuBar)
 	mut bar := vgui.menu_bar()
 	mut m_open := vgui.menu_action(i18n.tr('Открыть файл...'))
@@ -66,12 +67,14 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 		}
 	}
 	bar.add_menu(i18n.tr('Файл'), [m_open, m_open_dir, m_recent_files, m_recent_dirs,
-		vgui.menu_separator(), m_reveal, m_export, vgui.menu_separator(), m_quit])
+		vgui.menu_separator(), m_reveal, m_bracket, m_export, vgui.menu_separator(), m_quit])
 	// Горячие клавиши - настраиваемые (hotkeys.v): ключи постоянные, по
 	// умолчанию - сочетания, заданные пунктам выше
 	hk_add(mut st, 'file.open', 'Файл', mut m_open)
 	hk_add(mut st, 'file.open_dir', 'Файл', mut m_open_dir)
 	hk_add(mut st, 'file.reveal', 'Файл', mut m_reveal)
+	hk_add(mut st, 'file.bracket', 'Файл', mut m_bracket)
+	avail_add(mut st, .frames, [m_bracket])
 	hk_add(mut st, 'file.export', 'Файл', mut m_export)
 	hk_add(mut st, 'file.quit', 'Файл', mut m_quit)
 	avail_add(mut st, .export, [m_export])

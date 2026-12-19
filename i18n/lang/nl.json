@@ -714,5 +714,12 @@
  "Очистить": "Wissen",
  "Очистить историю": "Geschiedenis wissen",
  "Очистить историю: удалить все правки кадра": "Geschiedenis wissen: alle bewerkingen van de foto verwijderen",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Alle bewerkingen van de foto en de geschiedenis verwijderen? De foto keert terug naar het origineel; de bewerkingen zijn niet terug te halen."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Alle bewerkingen van de foto en de geschiedenis verwijderen? De foto keert terug naar het origineel; de bewerkingen zijn niet terug te halen.",
+ "Брекетинг экспозиции (HDR)...": "Belichtingstrapje (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatisch uitlijnen en dubbele beelden verwijderen",
+ "Создать DNG": "DNG maken",
+ "Выберите RAW с разной экспозицией": "Selecteer RAW-bestanden met verschillende belichtingen",
+ "Несовместимые кадры": "Incompatibele foto's",
+ "Нет данных об экспозиции": "Belichtingsgegevens ontbreken",
+ "Не удалось совместить кадры": "Kan de foto's niet uitlijnen"
 }

@@ -714,5 +714,12 @@
  "Очистить": "Tøm",
  "Очистить историю": "Tøm historikk",
  "Очистить историю: удалить все правки кадра": "Tøm historikk: slett alle redigeringer av bildet",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Slette alle redigeringer av bildet og historikken? Bildet går tilbake til originalen; redigeringene kan ikke gjenopprettes."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Slette alle redigeringer av bildet og historikken? Bildet går tilbake til originalen; redigeringene kan ikke gjenopprettes.",
+ "Брекетинг экспозиции (HDR)...": "Eksponeringsserie (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatisk justering og fjerning av dobbeltbilder",
+ "Создать DNG": "Opprett DNG",
+ "Выберите RAW с разной экспозицией": "Velg RAW-filer med ulik eksponering",
+ "Несовместимые кадры": "Inkompatible bilder",
+ "Нет данных об экспозиции": "Mangler eksponeringsdata",
+ "Не удалось совместить кадры": "Kunne ikke justere bildene"
 }

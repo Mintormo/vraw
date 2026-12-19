@@ -16,6 +16,7 @@
 - [docs/pipeline-tools.md](docs/pipeline-tools.md) — баланс белого, дымка, резкость, Capture-резкость, геометрия, перспектива, части кадра, пятна, шумодав
 - [docs/pipeline-local.md](docs/pipeline-local.md) — градиентные фильтры (local.v): формы, кисть, диапазоны, маски
 - [docs/bigbuf.md](docs/bigbuf.md) — буферы вне сборщика мусора и владение буферами кадра (bufown.v)
+- [docs/bracket.md](docs/bracket.md) — брекетинг экспозиции, автовыравнивание, подавление двоения и Linear DNG
 - [docs/imgio.md](docs/imgio.md) — запись JPEG, PNG, TIFF, BMP, QOI, GIF; EXIF и ICC
 - [docs/i18n.md](docs/i18n.md) — перевод интерфейса
 - [docs/app.md](docs/app.md) — приложение: портабельные сборки, иконка, платформенный код, список файлов и тестов

@@ -714,5 +714,12 @@
  "Очистить": "Törlés",
  "Очистить историю": "Előzmények törlése",
  "Очистить историю: удалить все правки кадра": "Előzmények törlése: a kép összes módosításának törlése",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Törli a kép összes módosítását és az előzményeket? A kép visszakapja eredeti kinézetét, a módosítások nem állíthatók vissza."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Törli a kép összes módosítását és az előzményeket? A kép visszakapja eredeti kinézetét, a módosítások nem állíthatók vissza.",
+ "Брекетинг экспозиции (HDR)...": "Expozíciósorozat (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automatikus igazítás és szellemképek eltávolítása",
+ "Создать DNG": "DNG létrehozása",
+ "Выберите RAW с разной экспозицией": "Válasszon eltérő expozíciójú RAW-fájlokat",
+ "Несовместимые кадры": "Nem kompatibilis képek",
+ "Нет данных об экспозиции": "Hiányzó expozíciós adatok",
+ "Не удалось совместить кадры": "Nem sikerült a képeket egymáshoz igazítani"
 }

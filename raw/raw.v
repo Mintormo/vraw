@@ -16,6 +16,7 @@ pub struct C.libraw_output_params_t {
 mut:
 	half_size      int
 	use_camera_wb  int
+	user_mul       [4]f32
 	no_auto_bright int
 	output_bps     int    // бит на канал (vraw всегда берёт 16)
 	gamm           [6]f64 // гамма-кривая; [0]=1,[1]=1 - линейный выход
@@ -131,6 +132,8 @@ pub mut:
 	// (AHD), 0 линейный, 1 VNG, 2 PPG, 3 AHD, 4 DCB, 11 DHT, 12 AAHD.
 	// В half-size демозаики нет (пиксель - ячейка 2×2), там не действует.
 	demosaic int = -1
+	// Общий ББ опорного кадра серии. Нули - штатный выбор LibRaw.
+	white_balance [4]f32
 }
 
 // Developer держит открытый RAW-файл и позволяет проявлять его
@@ -188,7 +191,10 @@ pub fn (mut d Developer) develop(p DevParams) !DevImage {
 		return error(i18n.tr('файл не открыт'))
 	}
 	unsafe {
-		d.lr.params.use_camera_wb = if p.use_camera_wb { 1 } else { 0 }
+		d.lr.params.use_camera_wb = if p.use_camera_wb && p.white_balance[0] == 0 { 1 } else { 0 }
+		for i in 0 .. 4 {
+			d.lr.params.user_mul[i] = p.white_balance[i]
+		}
 		d.lr.params.half_size = if p.half { 1 } else { 0 }
 		d.lr.params.highlight = p.highlight
 		d.lr.params.user_qual = p.demosaic
@@ -243,6 +249,25 @@ fn (d &Developer) crop_half_edge(img &C.libraw_processed_image_t) (int, int) {
 	nh := if d.full_h / 2 < h { d.full_h / 2 } else { h }
 	if nw < 1 || nh < 1 {
 		return w, h
+	}
+	// Без мозаики (Linear DNG) LibRaw может вернуть полный RGB даже
+	// с half_size. Уменьшаем на месте: иначе в превью попадёт только
+	// верхняя левая четверть. Неполные пары по краям пропускаем.
+	if w == d.full_w && h == d.full_h && img.bits == 16 {
+		ch := int(img.colors)
+		unsafe {
+			p := &u16(img.data)
+			for y in 0 .. nh {
+				for x in 0 .. nw {
+					for c in 0 .. ch {
+						i := (y * w + x) * 2 * ch + c
+						j := i + w * ch
+						p[(y * nw + x) * ch + c] = u16((int(p[i]) + p[i + ch] + p[j] + p[j + ch] + 2) / 4)
+					}
+				}
+			}
+		}
+		return nw, nh
 	}
 	if nw != w {
 		bpp := int(img.colors) * int(img.bits) / 8
@@ -303,6 +328,18 @@ pub:
 	cam_mul [3]f32 // R, G, B
 	rgb_cam [9]f32 // камера -> линейный sRGB
 	cam_xyz [9]f32 // XYZ -> камера
+}
+
+// camera_wb - все четыре множителя для одинакового ББ всей серии.
+pub fn (d &Developer) camera_wb() [4]f32 {
+	if isnil(d.lr) || d.lr.color.cam_mul[0] <= 0 || d.lr.color.cam_mul[1] <= 0 || d.lr.color.cam_mul[2] <= 0 {
+		return [4]f32{}
+	}
+	mut wb := d.lr.color.cam_mul
+	if wb[3] <= 0 {
+		wb[3] = wb[1]
+	}
+	return wb
 }
 
 // color - цветовые данные кадра; доступны сразу после open()

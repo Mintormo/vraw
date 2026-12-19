@@ -124,6 +124,8 @@ enum ExportStage {
 	capture
 	tone
 	write // запись файла - в save_worker, после develop_full
+	bracket
+	dng
 }
 
 fn stage_title(s ExportStage) string {
@@ -136,6 +138,8 @@ fn stage_title(s ExportStage) string {
 		.capture { i18n.tr('Capture-резкость') }
 		.tone { i18n.tr('Тон и цвет') }
 		.write { i18n.tr('Запись файла') }
+		.bracket { i18n.tr('Автовыравнивание и подавление двоения') }
+		.dng { i18n.trf('Запись {0}', 'DNG') }
 	}
 }
 

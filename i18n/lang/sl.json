@@ -714,5 +714,12 @@
  "Очистить": "Počisti",
  "Очистить историю": "Počisti zgodovino",
  "Очистить историю: удалить все правки кадра": "Počisti zgodovino: izbriši vse popravke posnetka",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Izbrišem vse popravke posnetka in zgodovino? Posnetek se vrne v izvirno obliko, popravkov ne bo mogoče obnoviti."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Izbrišem vse popravke posnetka in zgodovino? Posnetek se vrne v izvirno obliko, popravkov ne bo mogoče obnoviti.",
+ "Брекетинг экспозиции (HDR)...": "Zaporedje osvetlitev (HDR)...",
+ "Автовыравнивание и подавление двоения": "Samodejna poravnava in odstranjevanje dvojnih slik",
+ "Создать DNG": "Ustvari DNG",
+ "Выберите RAW с разной экспозицией": "Izberite datoteke RAW z različnimi osvetlitvami",
+ "Несовместимые кадры": "Nezdružljivi posnetki",
+ "Нет данных об экспозиции": "Manjkajo podatki o osvetlitvi",
+ "Не удалось совместить кадры": "Posnetkov ni bilo mogoče poravnati"
 }

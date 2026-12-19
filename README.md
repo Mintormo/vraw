@@ -70,6 +70,14 @@ instantly.
   the focus landed without zooming in.
 - Full screen mode, 15 themes (including macOS and Mac OS 9 Platinum).
 
+**Exposure bracketing**
+- Ctrl-click or Shift-click two or more RAW files of the same scene at
+  different exposures in the filmstrip. Choose **File → Exposure
+  bracketing (HDR)... → Create DNG**. vraw aligns the shots, reduces
+  ghosting and opens a standalone 16-bit Linear DNG. The `*-HDR.dng`
+  file is saved next to the first source in alphabetical order.
+  Large movements or a change of viewpoint can leave artifacts.
+
 **Batch work and export**
 - Copy and paste settings (choose which groups) to one or many shots.
 - Presets: save, rename, import and export.

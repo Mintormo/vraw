@@ -714,5 +714,12 @@
  "Очистить": "Borrar",
  "Очистить историю": "Borrar historial",
  "Очистить историю: удалить все правки кадра": "Borrar historial: eliminar todos los ajustes de la foto",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "¿Eliminar todos los ajustes de la foto y su historial? La foto vuelve a su aspecto original; los ajustes no se podrán recuperar."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "¿Eliminar todos los ajustes de la foto y su historial? La foto vuelve a su aspecto original; los ajustes no se podrán recuperar.",
+ "Брекетинг экспозиции (HDR)...": "Horquillado de exposición (HDR)...",
+ "Автовыравнивание и подавление двоения": "Alineación automática y eliminación de imágenes fantasma",
+ "Создать DNG": "Crear DNG",
+ "Выберите RAW с разной экспозицией": "Selecciona archivos RAW con distintas exposiciones",
+ "Несовместимые кадры": "Fotos incompatibles",
+ "Нет данных об экспозиции": "Faltan datos de exposición",
+ "Не удалось совместить кадры": "No se pudieron alinear las fotos"
 }

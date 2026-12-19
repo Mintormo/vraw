@@ -714,5 +714,12 @@
  "Очистить": "Notīrīt",
  "Очистить историю": "Notīrīt vēsturi",
  "Очистить историю: удалить все правки кадра": "Notīrīt vēsturi: dzēst visus attēla labojumus",
- "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Dzēst visus attēla labojumus un vēsturi? Attēls atgriezīsies sākotnējā izskatā, labojumus nevarēs atjaunot."
+ "Удалить все правки кадра и историю? Кадр вернётся к исходному виду, вернуть правки будет нельзя.": "Dzēst visus attēla labojumus un vēsturi? Attēls atgriezīsies sākotnējā izskatā, labojumus nevarēs atjaunot.",
+ "Брекетинг экспозиции (HDR)...": "Ekspozīciju sērija (HDR)...",
+ "Автовыравнивание и подавление двоения": "Automātiska līdzināšana un dubultattēlu novēršana",
+ "Создать DNG": "Izveidot DNG",
+ "Выберите RAW с разной экспозицией": "Atlasiet RAW failus ar dažādām ekspozīcijām",
+ "Несовместимые кадры": "Nesaderīgi kadri",
+ "Нет данных об экспозиции": "Trūkst ekspozīcijas datu",
+ "Не удалось совместить кадры": "Neizdevās salāgot kadrus"
 }
