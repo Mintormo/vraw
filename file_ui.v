@@ -149,6 +149,7 @@ fn file_actions(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Ca
 			frame_drop(mut st, p)
 		}
 		n, errs := trash_frames(gone)
+		rebuild_recent_menus(mut st)
 		load_folder(mut st, st.folder, next, mut app)
 		if next != '' && next != st.raw_path {
 			open_file(next)

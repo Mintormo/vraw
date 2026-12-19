@@ -4,9 +4,8 @@ module main
 // «Недавние папки», новые - сверху; сколько помнить - «Настройки - Общие»
 // (recent_counts, по умолчанию recent_default); хранятся в настройках
 // (Settings.recent_files, recent_dirs). Открытый файл
-// запоминается вместе со своей папкой (лента - это папка). Пропавший с
-// диска пункт (отключённая флешка) - неактивен, а не удалён: вернётся,
-// когда диск подключат.
+// запоминается вместе со своей папкой (лента - это папка). Пропавшие
+// пути скрываем при сборке меню, в настройках они остаются.
 import os
 import vgui
 import i18n
@@ -88,9 +87,11 @@ fn rebuild_recent_menus(mut st State) {
 	mut mf := st.m_recent_files
 	mf.children.clear()
 	for p in st.settings.recent_files {
+		if !os.is_file(p) {
+			continue
+		}
 		// Имя файла и его папка: одинаковые имена из разных съёмок различимы
 		mut it := vgui.menu_action('${os.file_name(p)}  (${menu_dir(os.dir(p))})')
-		it.enabled = os.is_file(p)
 		it.on_click = fn [mut st, p] () {
 			if !isnil(st.open_path) {
 				st.open_path(p)
@@ -102,8 +103,10 @@ fn rebuild_recent_menus(mut st State) {
 	mut md := st.m_recent_dirs
 	md.children.clear()
 	for d in st.settings.recent_dirs {
+		if !os.is_dir(d) {
+			continue
+		}
 		mut it := vgui.menu_action(menu_dir(d))
-		it.enabled = os.is_dir(d)
 		it.on_click = fn [mut st, d] () {
 			if !isnil(st.open_dir) {
 				st.open_dir(d)

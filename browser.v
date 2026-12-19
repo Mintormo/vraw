@@ -987,6 +987,7 @@ fn show_frame(mut st State, path string, mut app vgui.App) {
 // остаётся открытым (пропал с диска - просто без строки в ленте),
 // выделенные кадры - выделенными, фильтр - прежний.
 fn refresh_folder(mut st State) {
+	rebuild_recent_menus(mut st)
 	if st.folder == '' || isnil(st.strip) || isnil(st.app) {
 		return
 	}
