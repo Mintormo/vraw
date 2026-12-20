@@ -28,6 +28,11 @@ geometry — виньетка привязана к исходной геоме�
   её целиком, поэтому вторая попытка с приклеенным производителем
   (приём darktable). Указатели cam/lens живут внутри db → база держится
   открытой всю жизнь `Corrector`, освобождение только в `free()`.
+- **Ricoh GR IV** (21.12.2026). В DNG без LensModel LibRaw возвращает
+  `Ricoh` и `GR IV`. Для этой камеры с несменным объективом `db.find`
+  ищет `Ricoh Imaging Company, Ltd.`, `Ricoh GR IV` и профиль
+  `Ricoh GR IV & compatibles` (18,3 мм). При заполненном LensModel
+  сохраняется обычный поиск. Тест `test_ricoh_gr_iv_without_lens_model`.
 - **База профилей**: системная (0.3.4, 2022 год) НЕ содержит RF 24-50 и
   RF-S 18-45. Свежая база формата version_1 лежит в
   `~/.local/share/lensfun/updates/version_1` (скачана с

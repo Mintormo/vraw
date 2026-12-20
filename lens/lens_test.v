@@ -351,3 +351,17 @@ fn test_effective_scale() {
 	p1.free()
 	p2.free()
 }
+
+fn test_ricoh_gr_iv_without_lens_model() {
+	mut db := load_db()!
+	defer { db.free() }
+	assert db.find('Canon', 'EOS R8', '') == none
+	assert db.find('Ricoh', 'GR IV', 'Unknown converter') == none
+	profile := db.find('Ricoh Imaging Company, Ltd.', 'Ricoh GR IV', 'Ricoh GR IV & compatibles') or {
+		eprintln('ПРОПУСК: профиль Ricoh GR IV не найден в базе lensfun')
+		return
+	}
+	c := db.find('Ricoh', 'GR IV', '') or { panic('GR IV') }
+	assert c.lens_name == profile.lens_name
+	assert c.lens_name.contains('GR IV')
+}

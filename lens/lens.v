@@ -158,7 +158,16 @@ pub fn (mut d Database) free() {
 // Corrector ссылается на базу и её не освобождает: база должна жить
 // дольше него.
 pub fn (d &Database) find(cam_maker string, cam_model string, lens_model string) ?&Corrector {
-	if isnil(d) || isnil(d.db) || lens_model.len == 0 {
+	if isnil(d) || isnil(d.db) {
+		return none
+	}
+	// В DNG GR IV нет LensModel, а LibRaw сокращает производителя до Ricoh.
+	// У камеры встроенный объектив. Не угадываем профиль для других камер.
+	if lens_model.len == 0 {
+		if cam_maker.to_lower() in ['ricoh', 'ricoh imaging company, ltd.']
+			&& cam_model.to_lower() in ['gr iv', 'ricoh gr iv'] {
+			return d.find('Ricoh Imaging Company, Ltd.', 'Ricoh GR IV', 'Ricoh GR IV & compatibles')
+		}
 		return none
 	}
 	// LibRaw отдаёт make='Canon', model='EOS R8', а в базе lensfun модель
