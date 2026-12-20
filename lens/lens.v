@@ -52,6 +52,7 @@ pub struct C.lfDatabase {}
 
 @[typedef]
 pub struct C.lfCamera {
+	Mount      &char
 	CropFactor f32
 }
 
@@ -68,6 +69,7 @@ fn C.lf_db_load(db &C.lfDatabase) int
 fn C.lf_db_load_directory(db &C.lfDatabase, dirname &char) bool
 fn C.lf_db_destroy(db &C.lfDatabase)
 fn C.lf_db_find_cameras(db &C.lfDatabase, maker &char, model &char) &voidptr
+fn C.lf_db_find_cameras_ext(db &C.lfDatabase, maker &char, model &char, sflags int) &voidptr
 fn C.lf_db_find_lenses_hd(db &C.lfDatabase, cam &C.lfCamera, maker &char, lensname &char, sflags int) &voidptr
 fn C.lf_free(data voidptr)
 fn C.lf_modifier_new(l &C.lfLens, crop f32, width int, height int) &C.lfModifier
@@ -95,14 +97,25 @@ pub:
 }
 
 fn find_camera(db &C.lfDatabase, maker string, model string) &C.lfCamera {
-	cams := C.lf_db_find_cameras(db, maker.str, model.str)
-	if isnil(cams) || isnil(unsafe { cams[0] }) {
-		C.lf_free(cams)
+	mut cams := C.lf_db_find_cameras(db, maker.str, model.str)
+	if isnil(cams) {
+		// LibRaw: Canon / EOS R8, lensfun: Canon / Canon EOS R8.
+		full := '${maker} ${model}'
+		cams = C.lf_db_find_cameras(db, maker.str, full.str)
+	}
+	if isnil(cams) {
+		// Включая альтернативные имена производителя и модели из базы.
+		cams = C.lf_db_find_cameras_ext(db, maker.str, model.str, 0)
+	}
+	if isnil(cams) {
 		return unsafe { nil }
 	}
-	cam := unsafe { &C.lfCamera(cams[0]) }
-	C.lf_free(cams)
-	return cam
+	defer { C.lf_free(cams) }
+	// Одинаковые EXIF у разных вариантов камеры не позволяют выбрать профиль.
+	if isnil(unsafe { cams[0] }) || !isnil(unsafe { cams[1] }) {
+		return unsafe { nil }
+	}
+	return unsafe { &C.lfCamera(cams[0]) }
 }
 
 // Database - база профилей lensfun. Загрузка ~115 мс (XML всех профилей),
@@ -158,31 +171,29 @@ pub fn (mut d Database) free() {
 // Corrector ссылается на базу и её не освобождает: база должна жить
 // дольше него.
 pub fn (d &Database) find(cam_maker string, cam_model string, lens_model string) ?&Corrector {
-	if isnil(d) || isnil(d.db) {
+	if isnil(d) || isnil(d.db) || cam_maker.len == 0 || cam_model.len == 0 {
 		return none
 	}
-	// В DNG GR IV нет LensModel, а LibRaw сокращает производителя до Ricoh.
-	// У камеры встроенный объектив. Не угадываем профиль для других камер.
-	if lens_model.len == 0 {
-		if cam_maker.to_lower() in ['ricoh', 'ricoh imaging company, ltd.']
-			&& cam_model.to_lower() in ['gr iv', 'ricoh gr iv'] {
-			return d.find('Ricoh Imaging Company, Ltd.', 'Ricoh GR IV', 'Ricoh GR IV & compatibles')
+	cam := find_camera(d.db, cam_maker, cam_model)
+	if isnil(cam) {
+		return none
+	}
+	// По контракту lensfun только у несменной оптики Mount начинается
+	// со строчной буквы. Без LensModel запрашиваем все совместимые профили.
+	fixed_lookup := lens_model.len == 0
+	if fixed_lookup {
+		if isnil(cam.Mount) {
+			return none
 		}
-		return none
+		first := unsafe { u8(cam.Mount[0]) }
+		if first < `a` || first > `z` {
+			return none
+		}
 	}
-	// LibRaw отдаёт make='Canon', model='EOS R8', а в базе lensfun модель
-	// полная ('Canon EOS R8') - матчеру нужно, чтобы запрос покрывал её
-	// целиком, поэтому вторая попытка с приклеенным производителем
-	// (тот же приём у darktable).
-	mut cam := find_camera(d.db, cam_maker, cam_model)
-	if isnil(cam) {
-		cam = find_camera(d.db, cam_maker, '${cam_maker} ${cam_model}')
-	}
-	if isnil(cam) {
-		return none
-	}
-	lenses := C.lf_db_find_lenses_hd(d.db, cam, unsafe { nil }, lens_model.str, 0)
-	if isnil(lenses) || isnil(unsafe { lenses[0] }) {
+	name := if fixed_lookup { unsafe { &char(nil) } } else { &char(lens_model.str) }
+	lenses := C.lf_db_find_lenses_hd(d.db, cam, unsafe { nil }, name, 0)
+	if isnil(lenses) || isnil(unsafe { lenses[0] })
+		|| (fixed_lookup && !isnil(unsafe { lenses[1] })) {
 		C.lf_free(lenses)
 		return none
 	}

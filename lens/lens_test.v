@@ -1,6 +1,7 @@
 module lens
 
 import math
+import os
 import time
 import pipeline { Region }
 
@@ -364,4 +365,38 @@ fn test_ricoh_gr_iv_without_lens_model() {
 	c := db.find('Ricoh', 'GR IV', '') or { panic('GR IV') }
 	assert c.lens_name == profile.lens_name
 	assert c.lens_name.contains('GR IV')
+}
+
+// Своя база: проверка не зависит от версии установленных профилей.
+fn test_fixed_lens_lookup() {
+	dir := os.join_path(os.temp_dir(), 'vraw-lens-${time.now().unix_nano()}')
+	os.mkdir(dir)!
+	defer { os.rmdir_all(dir) or {} }
+	os.write_file(os.join_path(dir, 'test.xml'), '<lensdatabase version="1">
+	<camera><maker>Example Imaging</maker><maker lang="en">Example</maker>
+		<model>Example Pocket</model><model lang="en">Pocket</model>
+		<mount>pocket</mount><cropfactor>1.5</cropfactor></camera>
+	<camera><maker>Example</maker><model>System</model>
+		<mount>System</mount><cropfactor>1.5</cropfactor></camera>
+	<camera><maker>Example</maker><model>Zoom</model>
+		<mount>zoom</mount><cropfactor>1.5</cropfactor></camera>
+	<camera><maker>Example</maker><model>Twin</model><variant>A</variant>
+		<mount>pocket</mount><cropfactor>1.5</cropfactor></camera>
+	<camera><maker>Example</maker><model>Twin</model><variant>B</variant>
+		<mount>zoom</mount><cropfactor>1.5</cropfactor></camera>
+	<lens><maker>Example</maker><model>Standard</model>
+		<mount>pocket</mount><mount>System</mount><mount>zoom</mount><cropfactor>1.5</cropfactor></lens>
+	<lens><maker>Example</maker><model>Converter</model>
+		<mount>zoom</mount><cropfactor>1.5</cropfactor></lens>
+</lensdatabase>')!
+	mut db := load_db_dir(dir)!
+	defer { db.free() }
+	fixed := db.find('Example', 'Pocket', '') or { panic('Pocket') }
+	assert fixed.lens_name == 'Standard'
+	assert db.find('Example', 'Pocket', 'Unknown') == none
+	assert db.find('Example', 'System', '') == none
+	assert db.find('Example', 'Twin', '') == none
+	assert db.find('Example', 'Zoom', '') == none
+	known := db.find('Example', 'Zoom', 'Converter') or { panic('Converter') }
+	assert known.lens_name == 'Converter'
 }
