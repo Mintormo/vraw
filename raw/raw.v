@@ -442,6 +442,70 @@ pub fn (mut d Developer) thumb_min(min_side int) ![]u8 {
 	return d.thumb_jpeg()
 }
 
+// ThumbData - встроенное превью после распаковки LibRaw. Обычно это JPEG,
+// но некоторые DNG содержат уже готовую 8-битную bitmap-миниатюру.
+pub struct ThumbData {
+pub:
+	data   []u8
+	width  int
+	height int
+	colors int
+	bits   int
+	jpeg   bool
+}
+
+// thumb_min_data - вариант thumb_min, сохраняющий bitmap-превью. Это нужно
+// браузеру, чтобы не отбрасывать встроенную миниатюру DNG только потому, что
+// она не упакована в JPEG.
+pub fn (mut d Developer) thumb_min_data(min_side int) !ThumbData {
+	if isnil(d.lr) {
+		return error(i18n.tr('файл не открыт'))
+	}
+	tl := d.lr.thumbs_list
+	mut best := -1
+	mut best_side := 0
+	for i in 0 .. tl.thumbcount {
+		if i >= 8 {
+			break
+		}
+		it := tl.thumblist[i]
+		mut side := int(it.twidth)
+		if int(it.theight) > side {
+			side = int(it.theight)
+		}
+		if side == 0 {
+			side = 1 << 30
+		}
+		better := if best < 0 {
+			true
+		} else if best_side >= min_side {
+			side >= min_side && side < best_side
+		} else {
+			side > best_side
+		}
+		if better {
+			best = i
+			best_side = side
+		}
+	}
+	code := if best < 0 {
+		C.libraw_unpack_thumb(d.lr)
+	} else {
+		C.libraw_unpack_thumb_ex(d.lr, best)
+	}
+	if code == libraw_out_of_order_call {
+		mut t := open(d.path)!
+		defer {
+			t.close()
+		}
+		return t.thumb_min_data(min_side)
+	}
+	if code != 0 {
+		return error(i18n.trf('извлечение превью: {0}', '${err_text(code)}'))
+	}
+	return d.thumb_data()
+}
+
 // full_size - полный размер кадра в ориентации вывода (снят в open)
 pub fn (d &Developer) full_size() (int, int) {
 	return d.full_w, d.full_h
@@ -459,6 +523,16 @@ pub fn (d &Developer) flip() int {
 
 // thumb_jpeg - копия распакованного превью (после unpack_thumb[_ex])
 fn (mut d Developer) thumb_jpeg() ![]u8 {
+	t := d.thumb_data()!
+	if !t.jpeg {
+		return error(i18n.tr('встроенное превью - не JPEG'))
+	}
+	return t.data
+}
+
+// thumb_data - копия результата libraw_dcraw_make_mem_thumb, включая
+// bitmap-миниатюры. Буфер LibRaw освобождается до возврата.
+fn (mut d Developer) thumb_data() !ThumbData {
 	mut errc := i32(0) // C int: i32, не int V (64 бит)
 	img := C.libraw_dcraw_make_mem_thumb(d.lr, &errc)
 	if errc != 0 || isnil(img) {
@@ -467,14 +541,17 @@ fn (mut d Developer) thumb_jpeg() ![]u8 {
 	defer {
 		C.libraw_dcraw_clear_mem(img)
 	}
-	// Поле type в C-структуре недоступно (type - ключевое слово V),
-	// поэтому JPEG распознаём по сигнатуре потока.
-	if img.data_size < 4 || unsafe { img.data[0] } != 0xff || unsafe { img.data[1] } != 0xd8 {
-		return error(i18n.tr('встроенное превью - не JPEG'))
-	}
+	is_jpeg := img.data_size >= 4 && unsafe { img.data[0] == 0xff && img.data[1] == 0xd8 }
 	mut out := []u8{len: int(img.data_size)}
 	unsafe { vmemcpy(out.data, img.data, int(img.data_size)) }
-	return out
+	return ThumbData{
+		data:   out
+		width:  int(img.width)
+		height: int(img.height)
+		colors: int(img.colors)
+		bits:   int(img.bits)
+		jpeg:   is_jpeg
+	}
 }
 
 // data_u16 - пиксели: width * height * colors значений u16

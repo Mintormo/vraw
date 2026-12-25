@@ -7,8 +7,9 @@ module main
 // следующий файл и восстанавливает его правки.
 //
 // Миниатюры - из встроенного в RAW превью камеры (raw.thumb_min, у CR3 -
-// 1620x1080, без демозаики): открытие + извлечение ~2-8 мс, декод ~15 мс,
-// уменьшение - единицы мс. Считаются в одном фоновом потоке по порядку
+// 1620x1080, без демозаики). Если файл не содержит JPEG-превью (часть
+// DNG), используется half-size проявка LibRaw. Открытие + извлечение ~2-8
+// мс, декод ~15 мс, уменьшение - единицы мс. Считаются в одном фоновом потоке по порядку
 // «от текущего кадра наружу» и по одной отдаются в главный поток через
 // app.post(). Кэша на диске нет: ~25 мс на кадр - 100 кадров за ~2.5 с
 // в фоне, лента при этом живая.
@@ -285,8 +286,29 @@ fn make_thumb(path string, g pipeline.Geom) ![]u8 {
 	defer {
 		d.close()
 	}
-	j := d.thumb_min(thumb_w)!
+	// У DNG от разных камер встроенное превью бывает отсутствует или
+	// записано не в JPEG. В этом случае строим миниатюру из линейного RGB.
+	mut td := d.thumb_min_data(thumb_w) or {
+		return make_raw_thumb(path, g)
+	}
 	flip := d.flip()
+	if !td.jpeg {
+		// Часть DNG содержит готовую bitmap-миниатюру вместо JPEG. Это
+		// наиболее близкий к камерному виду результат, поэтому используем
+		// её напрямую, если формат позволяет.
+		if td.bits != 8 || td.colors < 3 || td.width < 1 || td.height < 1
+			|| td.data.len < td.width * td.height * td.colors {
+			return make_raw_thumb(path, g)
+		}
+		mut rgb := []u8{len: td.width * td.height * 3}
+		for i in 0 .. td.width * td.height {
+			rgb[i * 3] = td.data[i * td.colors]
+			rgb[i * 3 + 1] = td.data[i * td.colors + 1]
+			rgb[i * 3 + 2] = td.data[i * td.colors + 2]
+		}
+		return make_thumb_rgb(rgb, td.width, td.height, flip, g)
+	}
+	j := td.data
 	// Декодер libjpeg - буфер вне сборщика: у форматов без малого превью
 	// это полный JPEG (72 МБ на 24 Мп) на каждую миниатюру
 	mut img := raw.decode_jpeg(j)!
@@ -316,6 +338,81 @@ fn make_thumb(path string, g pipeline.Geom) ![]u8 {
 		rgb[i * 3 + 2] = cut[i * 4 + 2]
 	}
 	return fit_thumb(rgb, cw, ch, 0, thumb_w, thumb_h)
+}
+
+// make_thumb_rgb - геометрия для уже декодированного RGB-превью.
+fn make_thumb_rgb(src []u8, w int, h int, flip int, g pipeline.Geom) []u8 {
+	if g.is_identity() {
+		return fit_thumb(src, w, h, flip, thumb_w, thumb_h)
+	}
+	mut ow := if flip & 4 != 0 { h } else { w }
+	mut oh := if flip & 4 != 0 { w } else { h }
+	long := if ow > oh { ow } else { oh }
+	if long > thumb_geom_max {
+		ow = int(f64(ow) * thumb_geom_max / long + 0.5)
+		oh = int(f64(oh) * thumb_geom_max / long + 0.5)
+	}
+	pix := fit_thumb(src, w, h, flip, ow, oh)
+	cw, ch := g.out_size(ow, oh, true)
+	cut := pipeline.geom_rgba(pix, ow, oh, g, true, cw, ch)
+	mut rgb := []u8{len: cw * ch * 3}
+	for i in 0 .. cw * ch {
+		rgb[i * 3] = cut[i * 4]
+		rgb[i * 3 + 1] = cut[i * 4 + 1]
+		rgb[i * 3 + 2] = cut[i * 4 + 2]
+	}
+	return fit_thumb(rgb, cw, ch, 0, thumb_w, thumb_h)
+}
+
+// make_raw_thumb - запасной путь для RAW без пригодного JPEG-превью.
+// Half-size проявка заметно дешевле полного кадра, а sRGB-кривая делает
+// линейные данные DNG пригодными для просмотра в ленте.
+fn make_raw_thumb(path string, g pipeline.Geom) ![]u8 {
+	mut d := raw.open(path)!
+	defer {
+		d.close()
+	}
+	mut img := d.develop(half: true)!
+	defer {
+		img.free()
+	}
+	if img.colors < 3 {
+		return error('недостаточно каналов для миниатюры')
+	}
+	w := img.width
+	h := img.height
+	mut rgb := []u8{len: w * h * 3}
+	p := img.data_u16()
+	unsafe {
+		for i in 0 .. w * h {
+			for c in 0 .. 3 {
+				v := f32(p[i * img.colors + c]) / 65535.0
+				v = math.powf(if v < 0 { 0 } else if v > 1 { 1 } else { v }, f32(1.0 / 2.2))
+				rgb[i * 3 + c] = u8(v * 255.0 + 0.5)
+			}
+		}
+	}
+	flip := d.flip()
+	if g.is_identity() {
+		return fit_thumb(rgb, w, h, flip, thumb_w, thumb_h)
+	}
+	mut ow := if flip & 4 != 0 { h } else { w }
+	mut oh := if flip & 4 != 0 { w } else { h }
+	long := if ow > oh { ow } else { oh }
+	if long > thumb_geom_max {
+		ow = int(f64(ow) * thumb_geom_max / long + 0.5)
+		oh = int(f64(oh) * thumb_geom_max / long + 0.5)
+	}
+	pix := fit_thumb(rgb, w, h, flip, ow, oh)
+	cw, ch := g.out_size(ow, oh, true)
+	cut := pipeline.geom_rgba(pix, ow, oh, g, true, cw, ch)
+	mut cropped := []u8{len: cw * ch * 3}
+	for i in 0 .. cw * ch {
+		cropped[i * 3] = cut[i * 4]
+		cropped[i * 3 + 1] = cut[i * 4 + 1]
+		cropped[i * 3 + 2] = cut[i * 4 + 2]
+	}
+	return fit_thumb(cropped, cw, ch, 0, thumb_w, thumb_h)
 }
 
 // heads_worker выполняется в spawn: пометки и правки всех кадров папки
