@@ -95,5 +95,7 @@
     `geom_apply(out_geom)` сырья и маски, карта дымки по результату,
     `apply_image`, затем `resize_rgb_sharp` до `export_dims(ExportOpts.size)`
     (резкость на выход `ExportSize.sharp` — только при уменьшении).
+  - **«Сохранить кроп в DNG»** — область под рамкой в новый RAW,
+    [docs/raw-crop.md](raw-crop.md).
   - **Миниатюры ленты** — с кадрированием и поворотом (см. «Браузер
     папки», `make_thumb`).

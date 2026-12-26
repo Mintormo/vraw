@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Selecteer RAW-bestanden met verschillende belichtingen",
  "Несовместимые кадры": "Incompatibele foto's",
  "Нет данных об экспозиции": "Belichtingsgegevens ontbreken",
- "Не удалось совместить кадры": "Kan de foto's niet uitlijnen"
+ "Не удалось совместить кадры": "Kan de foto's niet uitlijnen",
+ "Сохранить кроп в DNG": "Uitsnede opslaan als DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nieuwe RAW: sensorgegevens onder het kader, zonder bewerkingen. Kanteling, perspectief en lenscorrectie worden niet verwerkt en het lensprofiel wordt er niet op toegepast.",
+ "Сначала задайте рамку кадрирования": "Stel eerst een uitsnedekader in",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Uitsnede naar DNG kan alleen voor RAW van Bayer-sensoren",
+ "Нет цветовой матрицы камеры": "De kleurmatrix van de camera ontbreekt"
 }

@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Izberite datoteke RAW z različnimi osvetlitvami",
  "Несовместимые кадры": "Nezdružljivi posnetki",
  "Нет данных об экспозиции": "Manjkajo podatki o osvetlitvi",
- "Не удалось совместить кадры": "Posnetkov ni bilo mogoče poravnati"
+ "Не удалось совместить кадры": "Posnetkov ni bilo mogoče poravnati",
+ "Сохранить кроп в DNG": "Shrani izrez kot DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nov RAW: podatki tipala pod okvirjem, brez urejanja. Nagib, perspektiva in popravek objektiva niso vključeni, profil objektiva se zanj ne uporabi.",
+ "Сначала задайте рамку кадрирования": "Najprej nastavite okvir izreza",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Izrez v DNG je na voljo le za RAW z Bayerjevim tipalom",
+ "Нет цветовой матрицы камеры": "Manjka barvna matrika fotoaparata"
 }

@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Odaberite RAW snimke s različitim ekspozicijama",
  "Несовместимые кадры": "Nekompatibilne snimke",
  "Нет данных об экспозиции": "Nedostaju podaci o ekspoziciji",
- "Не удалось совместить кадры": "Poravnanje snimaka nije uspjelo"
+ "Не удалось совместить кадры": "Poravnanje snimaka nije uspjelo",
+ "Сохранить кроп в DNG": "Spremi izrez kao DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Novi RAW: podaci senzora ispod okvira, bez uređivanja. Nagib, perspektiva i korekcija objektiva ne ugrađuju se, a profil objektiva na njega se ne primjenjuje.",
+ "Сначала задайте рамку кадрирования": "Najprije postavite okvir izreza",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Izrez u DNG moguć je samo za RAW s Bayerovim senzorom",
+ "Нет цветовой матрицы камеры": "Nedostaje matrica boja fotoaparata"
 }

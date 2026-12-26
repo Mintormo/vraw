@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Vali erineva säriga RAW-failid",
  "Несовместимые кадры": "Ühildumatud kaadrid",
  "Нет данных об экспозиции": "Säriandmed puuduvad",
- "Не удалось совместить кадры": "Kaadreid ei saanud joondada"
+ "Не удалось совместить кадры": "Kaadreid ei saanud joondada",
+ "Сохранить кроп в DNG": "Salvesta kärbe DNG-na",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Uus RAW: sensori andmed raami all, ilma muudatusteta. Kallet, perspektiivi ja objektiivi korrektsiooni ei rakendata, objektiivi profiili sellele ei kasutata.",
+ "Сначала задайте рамку кадрирования": "Määrake esmalt kärpimisraam",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "DNG-na kärpimine on võimalik ainult Bayeri sensori RAW-failide puhul",
+ "Нет цветовой матрицы камеры": "Kaamera värvimaatriks puudub"
 }

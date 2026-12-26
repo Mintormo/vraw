@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Pasirinkite skirtingos ekspozicijos RAW failus",
  "Несовместимые кадры": "Nesuderinami kadrai",
  "Нет данных об экспозиции": "Trūksta ekspozicijos duomenų",
- "Не удалось совместить кадры": "Nepavyko sulygiuoti kadrų"
+ "Не удалось совместить кадры": "Nepavyko sulygiuoti kadrų",
+ "Сохранить кроп в DNG": "Išsaugoti apkarpymą kaip DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Naujas RAW: jutiklio duomenys po rėmeliu, be pakeitimų. Pokrypis, perspektyva ir objektyvo korekcija neįrašomi, objektyvo profilis jam netaikomas.",
+ "Сначала задайте рамку кадрирования": "Pirmiausia nustatykite apkarpymo rėmelį",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Apkarpyti į DNG galima tik RAW iš Bayer jutiklio",
+ "Нет цветовой матрицы камеры": "Nėra fotoaparato spalvų matricos"
 }

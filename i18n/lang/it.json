@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Seleziona file RAW con esposizioni diverse",
  "Несовместимые кадры": "Foto incompatibili",
  "Нет данных об экспозиции": "Dati di esposizione mancanti",
- "Не удалось совместить кадры": "Impossibile allineare le foto"
+ "Не удалось совместить кадры": "Impossibile allineare le foto",
+ "Сохранить кроп в DNG": "Salva ritaglio come DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nuovo RAW: dati del sensore sotto la cornice, senza modifiche. Inclinazione, prospettiva e correzione dell’obiettivo non vengono incorporate e il profilo dell’obiettivo non viene applicato.",
+ "Сначала задайте рамку кадрирования": "Imposta prima la cornice di ritaglio",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Il ritaglio in DNG è disponibile solo per i RAW di sensori Bayer",
+ "Нет цветовой матрицы камеры": "Manca la matrice colore della fotocamera"
 }

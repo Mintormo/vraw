@@ -139,12 +139,7 @@ fn bracket_run(paths []string, dst string, settings Settings, mut progress Stage
 }
 
 fn bracket_path(src string) string {
-	stem := src.all_before_last('.') + '-HDR'
-	mut dst := stem + '.dng'
-	for i := 2; os.exists(dst) || os.exists(sidecar_path(dst)); i++ {
-		dst = '${stem}-${i}.dng'
-	}
-	return dst
+	return new_dng_path(src, '-HDR')
 }
 
 struct BracketJob {

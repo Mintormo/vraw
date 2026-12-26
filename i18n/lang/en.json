@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Select RAW files with different exposures",
  "Несовместимые кадры": "Incompatible photos",
  "Нет данных об экспозиции": "Missing exposure data",
- "Не удалось совместить кадры": "Could not align photos"
+ "Не удалось совместить кадры": "Could not align photos",
+ "Сохранить кроп в DNG": "Save crop as DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "New RAW: sensor data under the frame, without edits. Tilt, perspective and lens correction are not baked in, and the lens profile is not applied to it.",
+ "Сначала задайте рамку кадрирования": "Set a crop frame first",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Crop to DNG is only available for RAW files from Bayer sensors",
+ "Нет цветовой матрицы камеры": "The camera color matrix is missing"
 }

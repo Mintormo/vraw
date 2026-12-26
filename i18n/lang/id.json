@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Pilih file RAW dengan pencahayaan berbeda",
  "Несовместимые кадры": "Foto tidak kompatibel",
  "Нет данных об экспозиции": "Data pencahayaan tidak tersedia",
- "Не удалось совместить кадры": "Foto tidak dapat diselaraskan"
+ "Не удалось совместить кадры": "Foto tidak dapat diselaraskan",
+ "Сохранить кроп в DNG": "Simpan potongan sebagai DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "RAW baru: data sensor di bawah bingkai, tanpa editan. Kemiringan, perspektif, dan koreksi lensa tidak disertakan, dan profil lensa tidak diterapkan padanya.",
+ "Сначала задайте рамку кадрирования": "Tentukan bingkai potong terlebih dahulu",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Potong ke DNG hanya tersedia untuk RAW dari sensor Bayer",
+ "Нет цветовой матрицы камеры": "Matriks warna kamera tidak ada"
 }

@@ -22,6 +22,7 @@ mut:
 	gamm           [6]f64 // гамма-кривая; [0]=1,[1]=1 - линейный выход
 	highlight      int    // пересветы: 0 клип, 1 без клипа, 2 смешение, 3..9 реконструкция
 	user_qual      int    // демозаика (DevParams.demosaic)
+	user_sat       int    // белый уровень после вычитания чёрного; 0 - из файла
 }
 
 @[typedef]
@@ -29,6 +30,10 @@ pub struct C.libraw_image_sizes_t {
 	width  u16 // видимый размер кадра до half-size, в ориентации сенсора
 	height u16
 	flip   int // поворот вывода: бит 4 - на 90° (ширина и высота меняются местами)
+	// Видимый кадр в буфере сенсора (mosaic.v); raw_pitch - байт в строке
+	raw_pitch   u32
+	left_margin u16
+	top_margin  u16
 }
 
 // Встроенные превью файла (у CR3 их три: 160x120, 1620x1080 и полное;
@@ -52,6 +57,9 @@ pub struct C.libraw_colordata_t {
 	cam_mul [4]f32    // множители ББ «как снято» (R, G, B, G2)
 	rgb_cam [3][4]f32 // камера (после ББ) -> линейный sRGB
 	cam_xyz [4][3]f32 // XYZ -> камера (Adobe ColorMatrix); нули - камера неизвестна
+	black   u32       // уровни (mosaic.v); maximum после проявки - без чёрного
+	cblack  [4104]u32 // по каналам, [4] x [5] - узор с [6]
+	maximum u32
 }
 
 @[typedef]
@@ -61,6 +69,7 @@ mut:
 	sizes       C.libraw_image_sizes_t
 	thumbs_list C.libraw_thumbnail_list_t
 	color       C.libraw_colordata_t
+	rawdata     C.libraw_rawdata_t
 }
 
 @[typedef]
@@ -75,8 +84,11 @@ pub struct C.libraw_processed_image_t {
 
 @[typedef]
 pub struct C.libraw_iparams_t {
-	make  [64]char
-	model [64]char
+	make     [64]char
+	model    [64]char
+	software [64]char
+	colors   int
+	filters  u32 // рисунок Байера; 0 - нет, 9 - X-Trans
 }
 
 @[typedef]
@@ -147,6 +159,8 @@ mut:
 	// после half-проявки LibRaw держит в sizes уже уменьшенные значения
 	full_w int
 	full_h int
+	// Обрезанный RAW (mosaic.v): белый уровень исходного кадра, 0 - обычный
+	crop_white int
 pub:
 	path string
 }
@@ -173,17 +187,31 @@ pub fn open(path string) !&Developer {
 		C.libraw_close(lr)
 		return error(i18n.trf('открытие «{0}»: {1}', '${path}', '${err_text(code)}'))
 	}
+	ip := C.libraw_get_iparams(lr)
 	mut fw := int(lr.sizes.width)
 	mut fh := int(lr.sizes.height)
 	if lr.sizes.flip & 4 != 0 {
 		fw, fh = fh, fw
 	}
 	return &Developer{
-		lr:     lr
-		path:   path
-		full_w: fw
-		full_h: fh
+		lr:         lr
+		path:       path
+		full_w:     fw
+		full_h:     fh
+		crop_white: crop_white_of(unsafe { cstring_to_vstring(&char(&ip.software[0])) })
 	}
+}
+
+// unpack - распаковка сырья, один раз на файл
+fn (mut d Developer) unpack() ! {
+	if d.unpacked {
+		return
+	}
+	code := C.libraw_unpack(d.lr)
+	if code != 0 {
+		return error(i18n.trf('распаковка RAW: {0}', '${err_text(code)}'))
+	}
+	d.unpacked = true
 }
 
 pub fn (mut d Developer) develop(p DevParams) !DevImage {
@@ -198,18 +226,13 @@ pub fn (mut d Developer) develop(p DevParams) !DevImage {
 		d.lr.params.half_size = if p.half { 1 } else { 0 }
 		d.lr.params.highlight = p.highlight
 		d.lr.params.user_qual = p.demosaic
+		d.lr.params.user_sat = d.crop_white
 		d.lr.params.output_bps = 16
 		d.lr.params.gamm[0] = 1.0
 		d.lr.params.gamm[1] = 1.0
 		d.lr.params.no_auto_bright = 1
 	}
-	if !d.unpacked {
-		code := C.libraw_unpack(d.lr)
-		if code != 0 {
-			return error(i18n.trf('распаковка RAW: {0}', '${err_text(code)}'))
-		}
-		d.unpacked = true
-	}
+	d.unpack()!
 	code := C.libraw_dcraw_process(d.lr)
 	if code != 0 {
 		return error(i18n.trf('проявка: {0}', '${err_text(code)}'))
@@ -298,6 +321,9 @@ pub:
 	shutter   f32
 	iso       f32
 	artist    string
+	// Обрезанный RAW (mosaic.v): центр кадра - не ось объектива, профиль
+	// к нему не подходит
+	cropped bool
 }
 
 pub fn (d &Developer) meta() Meta {
@@ -318,6 +344,7 @@ pub fn (d &Developer) meta() Meta {
 		shutter:   ot.shutter
 		iso:       ot.iso_speed
 		artist:    unsafe { cstring_to_vstring(&char(&ot.artist[0])) }.trim_space()
+		cropped:   d.crop_white > 0
 	}
 }
 

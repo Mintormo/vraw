@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Farklı pozlamalara sahip RAW dosyalarını seçin",
  "Несовместимые кадры": "Uyumsuz fotoğraflar",
  "Нет данных об экспозиции": "Pozlama verileri eksik",
- "Не удалось совместить кадры": "Fotoğraflar hizalanamadı"
+ "Не удалось совместить кадры": "Fotoğraflar hizalanamadı",
+ "Сохранить кроп в DNG": "Kırpmayı DNG olarak kaydet",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Yeni RAW: çerçevenin altındaki sensör verileri, düzenlemeler olmadan. Eğim, perspektif ve lens düzeltmesi dosyaya işlenmez, lens profili ona uygulanmaz.",
+ "Сначала задайте рамку кадрирования": "Önce kırpma çerçevesini ayarlayın",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "DNG olarak kırpma yalnızca Bayer sensörlü RAW dosyalarında kullanılabilir",
+ "Нет цветовой матрицы камеры": "Kameranın renk matrisi yok"
 }

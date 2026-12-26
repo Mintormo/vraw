@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Wybierz pliki RAW o różnej ekspozycji",
  "Несовместимые кадры": "Niezgodne zdjęcia",
  "Нет данных об экспозиции": "Brak danych ekspozycji",
- "Не удалось совместить кадры": "Nie udało się wyrównać zdjęć"
+ "Не удалось совместить кадры": "Nie udało się wyrównać zdjęć",
+ "Сохранить кроп в DNG": "Zapisz kadr jako DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nowy RAW: dane matrycy pod ramką, bez edycji. Pochylenie, perspektywa i korekcja obiektywu nie są zapisywane na stałe, a profil obiektywu nie jest do niego stosowany.",
+ "Сначала задайте рамку кадрирования": "Najpierw ustaw ramkę kadrowania",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Kadr do DNG jest dostępny tylko dla plików RAW z matrycą Bayera",
+ "Нет цветовой матрицы камеры": "Brak macierzy kolorów aparatu"
 }

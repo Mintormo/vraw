@@ -36,6 +36,10 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 	auto_tone_fn := acts.auto_tone
 	mut m_export := acts.m_export
 	mut m_bracket := bracket_menu(mut st, mut app, win, mut nm)
+	// Кроп на уровне RAW (rawcrop.v) - и кнопкой в секции кадрирования
+	mut m_raw_crop := vgui.menu_action(i18n.tr('Сохранить кроп в DNG'))
+	st.raw_crop = raw_crop_action(mut st, mut app, win, mut nm)
+	m_raw_crop.on_click = st.raw_crop
 	// Сочетания клавиш пунктов обрабатывает само меню (MenuBar)
 	mut bar := vgui.menu_bar()
 	mut m_open := vgui.menu_action(i18n.tr('Открыть файл...'))
@@ -67,7 +71,7 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 		}
 	}
 	bar.add_menu(i18n.tr('Файл'), [m_open, m_open_dir, m_recent_files, m_recent_dirs,
-		vgui.menu_separator(), m_reveal, m_bracket, m_export, vgui.menu_separator(), m_quit])
+		vgui.menu_separator(), m_reveal, m_bracket, m_raw_crop, m_export, vgui.menu_separator(), m_quit])
 	// Горячие клавиши - настраиваемые (hotkeys.v): ключи постоянные, по
 	// умолчанию - сочетания, заданные пунктам выше
 	hk_add(mut st, 'file.open', 'Файл', mut m_open)
@@ -75,6 +79,8 @@ fn build_menu(mut st State, mut app vgui.App, win &vgui.Window, mut cv vgui.Canv
 	hk_add(mut st, 'file.reveal', 'Файл', mut m_reveal)
 	hk_add(mut st, 'file.bracket', 'Файл', mut m_bracket)
 	avail_add(mut st, .frames, [m_bracket])
+	hk_add(mut st, 'file.raw_crop', 'Файл', mut m_raw_crop)
+	avail_add(mut st, .pixels, [m_raw_crop])
 	hk_add(mut st, 'file.export', 'Файл', mut m_export)
 	hk_add(mut st, 'file.quit', 'Файл', mut m_quit)
 	avail_add(mut st, .export, [m_export])

@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Selectați fișiere RAW cu expuneri diferite",
  "Несовместимые кадры": "Fotografii incompatibile",
  "Нет данных об экспозиции": "Lipsesc datele de expunere",
- "Не удалось совместить кадры": "Nu s-au putut alinia fotografiile"
+ "Не удалось совместить кадры": "Nu s-au putut alinia fotografiile",
+ "Сохранить кроп в DNG": "Salvează decupajul ca DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "RAW nou: datele senzorului de sub cadru, fără editări. Înclinarea, perspectiva și corecția obiectivului nu sunt incluse, iar profilul obiectivului nu i se aplică.",
+ "Сначала задайте рамку кадрирования": "Setați mai întâi cadrul de decupare",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Decuparea în DNG este disponibilă doar pentru RAW de la senzori Bayer",
+ "Нет цветовой матрицы камеры": "Lipsește matricea de culoare a camerei"
 }

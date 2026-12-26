@@ -220,6 +220,7 @@ mut:
 	exp          &ExportCtl = unsafe { nil }
 	eui          &ExportUi  = unsafe { nil }
 	exp_progress fn (&ExportCtl, ExportStage, int, int) = unsafe { nil }
+	raw_crop     fn () = unsafe { nil } // «Сохранить кроп в DNG» (rawcrop.v)
 	// Окно «Экспорт» перед запуском (export_setup.v) и запуск экспорта в
 	// файл (путь и формат - из окна)
 	xs        &ExportSetupUi = unsafe { nil }

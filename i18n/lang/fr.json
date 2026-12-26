@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Sélectionnez des RAW avec des expositions différentes",
  "Несовместимые кадры": "Photos incompatibles",
  "Нет данных об экспозиции": "Données d’exposition manquantes",
- "Не удалось совместить кадры": "Impossible d’aligner les photos"
+ "Не удалось совместить кадры": "Impossible d’aligner les photos",
+ "Сохранить кроп в DNG": "Enregistrer le recadrage en DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nouveau RAW : données du capteur sous le cadre, sans retouches. L’inclinaison, la perspective et la correction de l’objectif ne sont pas intégrées, et le profil d’objectif ne lui est pas appliqué.",
+ "Сначала задайте рамку кадрирования": "Définissez d’abord un cadre de recadrage",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Le recadrage en DNG n’est possible que pour les RAW de capteurs Bayer",
+ "Нет цветовой матрицы камеры": "Matrice de couleur de l’appareil absente"
 }

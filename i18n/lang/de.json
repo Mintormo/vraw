@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "RAWs mit unterschiedlicher Belichtung auswählen",
  "Несовместимые кадры": "Inkompatible Aufnahmen",
  "Нет данных об экспозиции": "Belichtungsdaten fehlen",
- "Не удалось совместить кадры": "Aufnahmen konnten nicht ausgerichtet werden"
+ "Не удалось совместить кадры": "Aufnahmen konnten nicht ausgerichtet werden",
+ "Сохранить кроп в DNG": "Zuschnitt als DNG speichern",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Neues RAW: Sensordaten unter dem Rahmen, ohne Bearbeitungen. Neigung, Perspektive und Objektivkorrektur werden nicht eingerechnet, das Objektivprofil wird darauf nicht angewendet.",
+ "Сначала задайте рамку кадрирования": "Legen Sie zuerst einen Zuschnittrahmen fest",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Zuschnitt als DNG ist nur für RAWs von Bayer-Sensoren möglich",
+ "Нет цветовой матрицы камеры": "Farbmatrix der Kamera fehlt"
 }

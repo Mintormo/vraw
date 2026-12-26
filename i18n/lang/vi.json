@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Chọn các tệp RAW có độ phơi sáng khác nhau",
  "Несовместимые кадры": "Ảnh không tương thích",
  "Нет данных об экспозиции": "Thiếu dữ liệu phơi sáng",
- "Не удалось совместить кадры": "Không thể căn chỉnh ảnh"
+ "Не удалось совместить кадры": "Không thể căn chỉnh ảnh",
+ "Сохранить кроп в DNG": "Lưu vùng cắt thành DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "RAW mới: dữ liệu cảm biến dưới khung, không có chỉnh sửa. Độ nghiêng, phối cảnh và hiệu chỉnh ống kính không được áp vào tệp, hồ sơ ống kính không áp dụng cho tệp này.",
+ "Сначала задайте рамку кадрирования": "Trước tiên hãy đặt khung cắt",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Chỉ có thể cắt thành DNG với RAW từ cảm biến Bayer",
+ "Нет цветовой матрицы камеры": "Thiếu ma trận màu của máy ảnh"
 }

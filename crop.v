@@ -1257,6 +1257,16 @@ fn build_crop_section(mut st State, lbl_w f32, val_w f32) []SectionRow {
 		up_row.add(b, flex: 1)
 	}
 
+	// Кроп на уровне RAW (rawcrop.v): область под рамкой - в новый файл
+	mut raw_btn := vgui.button(i18n.tr('Сохранить кроп в DNG'))
+	raw_btn.style = .outline
+	raw_btn.tooltip = i18n.tr('Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.')
+	raw_btn.on_click = fn [mut st] () {
+		st.raw_crop()
+	}
+	mut raw_row := vgui.create_hbox_fill()
+	raw_row.add(raw_btn, flex: 1)
+
 	mut hint := vgui.label(i18n.tr('Enter - применить, Esc - отмена, двойной щелчок - вся рамка'))
 	hint.font_size = 12
 	st.hint_labels << hint
@@ -1265,5 +1275,6 @@ fn build_crop_section(mut st State, lbl_w f32, val_w f32) []SectionRow {
 		SectionRow{angle_row}, SectionRow{pv_row}, SectionRow{ph_row}, SectionRow{up_row},
 		SectionRow{tools},
 		SectionRow{g_row},
+		SectionRow{raw_row},
 		SectionRow{hint}]
 }

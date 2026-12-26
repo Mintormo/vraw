@@ -190,7 +190,7 @@ fn batch_derive(path string, e EditState, db &lens.Database) !EditState {
 		corr := if isnil(db) {
 			unsafe { &lens.Corrector(nil) }
 		} else {
-			db.find(m.cam_make, m.cam_model, m.lens) or { unsafe { nil } }
+			find_lens(db, m) or { unsafe { nil } }
 		}
 		lm := lens_match(cj, d.flip(), corr, lin, w, h, m)
 		if e.lens_corr || e.lman.active() {

@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Välj RAW-filer med olika exponeringar",
  "Несовместимые кадры": "Inkompatibla bilder",
  "Нет данных об экспозиции": "Exponeringsdata saknas",
- "Не удалось совместить кадры": "Det gick inte att justera bilderna"
+ "Не удалось совместить кадры": "Det gick inte att justera bilderna",
+ "Сохранить кроп в DNG": "Spara beskärning som DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Ny RAW: sensordata under ramen, utan redigeringar. Lutning, perspektiv och objektivkorrigering bakas inte in, och objektivprofilen används inte på den.",
+ "Сначала задайте рамку кадрирования": "Ange först en beskärningsram",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Beskärning till DNG är bara möjlig för RAW från Bayer-sensorer",
+ "Нет цветовой матрицы камеры": "Kamerans färgmatris saknas"
 }

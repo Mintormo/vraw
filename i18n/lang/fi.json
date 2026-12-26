@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Valitse eri valotuksilla otettuja RAW-kuvia",
  "Несовместимые кадры": "Yhteensopimattomat kuvat",
  "Нет данных об экспозиции": "Valotustiedot puuttuvat",
- "Не удалось совместить кадры": "Kuvien kohdistus epäonnistui"
+ "Не удалось совместить кадры": "Kuvien kohdistus epäonnistui",
+ "Сохранить кроп в DNG": "Tallenna rajaus DNG:nä",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Uusi RAW: kennon data kehyksen alta, ilman muokkauksia. Kallistusta, perspektiiviä ja objektiivikorjausta ei sisällytetä, eikä objektiiviprofiilia käytetä siihen.",
+ "Сначала задайте рамку кадрирования": "Aseta ensin rajauskehys",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Rajaus DNG:ksi on mahdollista vain Bayer-kennon RAW-tiedostoille",
+ "Нет цветовой матрицы камеры": "Kameran värimatriisi puuttuu"
 }

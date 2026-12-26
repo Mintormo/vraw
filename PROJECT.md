@@ -17,6 +17,7 @@
 - [docs/pipeline-local.md](docs/pipeline-local.md) — градиентные фильтры (local.v): формы, кисть, диапазоны, маски
 - [docs/bigbuf.md](docs/bigbuf.md) — буферы вне сборщика мусора и владение буферами кадра (bufown.v)
 - [docs/bracket.md](docs/bracket.md) — брекетинг экспозиции, автовыравнивание, подавление двоения и Linear DNG
+- [docs/raw-crop.md](docs/raw-crop.md) — кроп на уровне RAW: вырезка мозаики сенсора в новый DNG
 - [docs/imgio.md](docs/imgio.md) — запись JPEG, PNG, TIFF, BMP, QOI, GIF; EXIF и ICC
 - [docs/i18n.md](docs/i18n.md) — перевод интерфейса
 - [docs/app.md](docs/app.md) — приложение: портабельные сборки, иконка, платформенный код, список файлов и тестов
@@ -50,6 +51,14 @@
 - [docs/gui-retouch.md](docs/gui-retouch.md) — spots_ui.v, pcolor_ui.v
 - [docs/gui-view.md](docs/gui-view.md) — пересветы, маска фокуса, до/после, сравнение кадров, горячие клавиши, гистограмма, сведения о съёмке, настоящий 1:1
 - [docs/gui-export.md](docs/gui-export.md) — сохранение в фоне, этапы и отмена, окно «Экспорт», пакет, диалог прогресса
+
+## Оценка проекта
+
+[Сравнение с Lightroom Classic и darktable от 19.12.2026](docs/assessment-2026-12-19.md).
+Для повседневной проявки набора инструментов уже достаточно. Предложено
+сначала сравнить качество на одинаковых RAW, улучшить отбор сеткой и
+добавить виртуальные копии. Это оценка для обсуждения, решения по
+разработке хранятся в ROADMAP.md.
 
 ## Прочее
 

@@ -35,12 +35,21 @@ fn lens_full(buf &u16, w int, h int, c &lens.Corrector, focal f32, aperture f32,
 	lens.manual_geometry(buf, w, h, man)
 }
 
+// find_lens - профиль объектива кадра; у обрезанного RAW (rawcrop.v) его
+// нет: поправки считаются от центра кадра, а он уже не на оси объектива
+fn find_lens(db &lens.Database, m raw.Meta) ?&lens.Corrector {
+	if m.cropped {
+		return none
+	}
+	return db.find(m.cam_make, m.cam_model, m.lens)
+}
+
 // correct_lens - коррекция объектива на месте по профилю из базы db
 // (если есть, use_prof) и ручная man (lens_full)
 fn correct_lens(buf &u16, w int, h int, m raw.Meta, db &lens.Database, use_prof bool, vign f32, zoom f32, man lens.Manual) {
 	mut c := unsafe { &lens.Corrector(nil) }
 	if use_prof && !isnil(db) {
-		c = db.find(m.cam_make, m.cam_model, m.lens) or { unsafe { nil } }
+		c = find_lens(db, m) or { unsafe { nil } }
 	}
 	lens_full(buf, w, h, c, m.focal, m.aperture, vign, zoom, man)
 }

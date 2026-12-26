@@ -52,6 +52,12 @@ fn dng_header(w int, h int, pw int, ph int, jpeg []u8, ev f64, exif Exif) []u8 {
 	sub << shorts_entry(50717, [65535, 65535, 65535]) // WhiteLevel по числу каналов
 	sub << shorts_entry(50719, [0, 0])
 	sub << longs_entry(50720, [u32(w), u32(h)])
+	return dng_layout(mut tags, mut sub, jpeg, exif)
+}
+
+// dng_layout - заголовок файла: IFD0 и Exif, SubIFD с сырьём, JPEG; сами
+// отсчёты идут сразу за ним
+fn dng_layout(mut tags []IfdEntry, mut sub []IfdEntry, jpeg []u8, exif Exif) []u8 {
 	// Размер IFD не зависит от значений смещений. Сначала считаем
 	// размещение, затем вписываем смещения полос в оба каталога.
 	// По 12 байт на ещё не добавленные SubIFDs (330) и StripOffsets (273).
@@ -83,6 +89,12 @@ pub fn write_dng(path string, w int, h int, rgb []u16, pw int, ph int, preview [
 	if head.len + rgb.len * 2 > 0xffffffff {
 		return error(i18n.trf('неверный размер кадра {0}x{1}', '${w}', '${h}'))
 	}
+	write_new(path, head, rgb)!
+}
+
+// write_new - новый файл: заголовок и отсчёты; при ошибке неполный файл
+// удаляется, существующий не трогается
+fn write_new(path string, head []u8, data []u16) ! {
 	mut f := os.open_file(path, 'wbx')!
 	mut ok := false
 	defer {
@@ -92,10 +104,80 @@ pub fn write_dng(path string, w int, h int, rgb []u16, pw int, ph int, preview [
 		}
 	}
 	unsafe { f.write_full_buffer(head.data, uint(head.len))! }
-	unsafe { f.write_full_buffer(rgb.data, uint(rgb.len * 2))! }
+	unsafe { f.write_full_buffer(data.data, uint(data.len * 2))! }
 	f.flush()
-	if os.file_size(path) != u64(head.len + rgb.len * 2) {
+	if os.file_size(path) != u64(head.len + data.len * 2) {
 		return error(i18n.trf('не удалось сохранить ({0})', path))
 	}
 	ok = true
+}
+
+// CfaDng - мозаика сенсора для write_dng_cfa: cfa (0 R, 1 G, 2 B) и black -
+// по ячейке 2x2, white - вместе с чёрным, matrix - XYZ D65 -> камера,
+// wb - множители «как снято» (нули - не записаны)
+pub struct CfaDng {
+pub:
+	width  int
+	height int
+	pix    []u16
+	cfa    [4]int
+	black  [4]int
+	white  int
+	matrix [9]f32
+	wb     [3]f32
+	model  string // UniqueCameraModel: по нему проявщики узнают камеру
+}
+
+fn dng_cfa_header(m &CfaDng, pw int, ph int, jpeg []u8, exif Exif) []u8 {
+	mut tags := dng_image_tags(pw, ph, true, jpeg.len)
+	tags << shorts_entry(530, [1, 1])
+	tags << IfdEntry{50706, 1, 4, [u8(1), 4, 0, 0]}
+	tags << IfdEntry{50707, 1, 4, [u8(1), 1, 0, 0]}
+	tags << ascii_entry(50708, m.model)
+	tags << dng_signed(50721, []f64{len: 9, init: f64(m.matrix[index])})
+	if m.wb[0] > 0 && m.wb[1] > 0 && m.wb[2] > 0 {
+		mut d := []u8{}
+		for v in m.wb {
+			put_u32_le(mut d, u32(math.round(f64(m.wb[1]) / v * 1000000)))
+			put_u32_le(mut d, 1000000)
+		}
+		tags << IfdEntry{50728, 5, 3, d} // AsShotNeutral
+	}
+	tags << short_entry(50778, 21) // D65
+	mut sub := [
+		long_entry(254, 0),
+		long_entry(256, u32(m.width)),
+		long_entry(257, u32(m.height)),
+		short_entry(258, 16),
+		short_entry(259, 1),
+		short_entry(262, 32803), // CFA
+		short_entry(277, 1),
+		long_entry(278, u32(m.height)),
+		long_entry(279, u32(m.width * m.height * 2)),
+		short_entry(284, 1),
+		shorts_entry(33421, [2, 2]), // CFARepeatPatternDim
+		IfdEntry{33422, 1, 4, [u8(m.cfa[0]), u8(m.cfa[1]), u8(m.cfa[2]), u8(m.cfa[3])]},
+		IfdEntry{50710, 1, 3, [u8(0), 1, 2]}, // CFAPlaneColor
+		short_entry(50711, 1), // CFALayout: прямоугольная
+		shorts_entry(50713, [2, 2]), // BlackLevelRepeatDim
+		longs_entry(50714, [u32(m.black[0]), u32(m.black[1]), u32(m.black[2]), u32(m.black[3])]),
+		long_entry(50717, u32(m.white)),
+		longs_entry(50719, [u32(0), 0]),
+		longs_entry(50720, [u32(m.width), u32(m.height)]),
+		longs_entry(50829, [u32(0), 0, u32(m.height), u32(m.width)]), // ActiveArea
+	]
+	return dng_layout(mut tags, mut sub, jpeg, exif)
+}
+
+// write_dng_cfa - DNG с исходной мозаикой (rawcrop.v), без сжатия; только
+// новый файл. preview - RGB8 pw x ph в ориентации сенсора, как и мозаика:
+// поворот - в exif.orientation
+pub fn write_dng_cfa(path string, m &CfaDng, pw int, ph int, preview []u8, exif Exif) ! {
+	if m.width < 2 || m.height < 2 || m.width % 2 != 0 || m.height % 2 != 0 || m.width > 65535
+		|| m.height > 65535 || m.pix.len != m.width * m.height || pw < 1 || ph < 1
+		|| preview.len != pw * ph * 3 || m.pix.len * 2 > 0xff000000 {
+		return error(i18n.trf('неверный размер кадра {0}x{1}', '${m.width}', '${m.height}'))
+	}
+	jpeg := stb_jpg(pw, ph, preview, 92)!
+	write_new(path, dng_cfa_header(m, pw, ph, jpeg, exif), m.pix)!
 }

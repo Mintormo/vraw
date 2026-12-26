@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Atlasiet RAW failus ar dažādām ekspozīcijām",
  "Несовместимые кадры": "Nesaderīgi kadri",
  "Нет данных об экспозиции": "Trūkst ekspozīcijas datu",
- "Не удалось совместить кадры": "Neizdevās salāgot kadrus"
+ "Не удалось совместить кадры": "Neizdevās salāgot kadrus",
+ "Сохранить кроп в DNG": "Saglabāt apgriezumu kā DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Jauns RAW: sensora dati zem rāmja, bez labojumiem. Slīpums, perspektīva un objektīva korekcija netiek iekļauta, objektīva profils tam netiek lietots.",
+ "Сначала задайте рамку кадрирования": "Vispirms iestatiet apgriešanas rāmi",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Apgriešana uz DNG pieejama tikai RAW failiem no Bayer sensora",
+ "Нет цветовой матрицы камеры": "Trūkst kameras krāsu matricas"
 }

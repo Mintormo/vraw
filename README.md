@@ -54,6 +54,9 @@ instantly.
   chromatic aberration.
 - Crop and straighten, upright correction, spot removal, masks
   (linear, radial, brush, polygon outline).
+- Crop at RAW level: **Save crop as DNG** cuts the sensor data under the
+  frame into a new, smaller RAW file. The original is not changed
+  (Bayer sensors only).
 - Noise reduction, sharpening, vignette and film grain.
 
 **Viewing and culling**

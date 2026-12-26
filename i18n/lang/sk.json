@@ -722,5 +722,10 @@
  "Выберите RAW с разной экспозицией": "Vyberte súbory RAW s rôznou expozíciou",
  "Несовместимые кадры": "Nekompatibilné snímky",
  "Нет данных об экспозиции": "Chýbajú údaje o expozícii",
- "Не удалось совместить кадры": "Snímky sa nepodarilo zarovnať"
+ "Не удалось совместить кадры": "Snímky sa nepodarilo zarovnať",
+ "Сохранить кроп в DNG": "Uložiť orez ako DNG",
+ "Новый RAW: данные сенсора под рамкой, без правок. Наклон, перспектива и коррекция объектива не запекаются, профиль объектива к нему не применяется.": "Nový RAW: dáta snímača pod rámom, bez úprav. Náklon, perspektíva a korekcia objektívu sa nezapisujú, profil objektívu sa naň nepoužije.",
+ "Сначала задайте рамку кадрирования": "Najprv nastavte rám orezania",
+ "Кроп в DNG доступен только для RAW с байеровским сенсором": "Orez do DNG je možný len pri RAW z Bayerovho snímača",
+ "Нет цветовой матрицы камеры": "Chýba farebná matica fotoaparátu"
 }

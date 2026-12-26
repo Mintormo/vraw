@@ -91,7 +91,7 @@ fn load_compute(job LoadJob) LoadResult {
 	// Профиль объектива, проявка, подготовка, камерная кривая
 	res = LoadResult{
 		...res
-		corr: job.db.find(meta.cam_make, meta.cam_model, meta.lens) or { unsafe { nil } }
+		corr: find_lens(job.db, meta) or { unsafe { nil } }
 	}
 	mut img := d.develop(half: true) or {
 		res = LoadResult{

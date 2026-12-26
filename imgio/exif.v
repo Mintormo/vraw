@@ -26,6 +26,7 @@ pub:
 	artist    string
 	copyright string
 	software  string = 'vraw'
+	orientation int = 1 // код EXIF; не 1 - только у DNG с мозаикой
 }
 
 // IfdEntry - тег IFD: тип TIFF (2 ASCII, 3 SHORT, 4 LONG, 5 RATIONAL,
@@ -157,7 +158,7 @@ fn (e Exif) ifd0_entries() []IfdEntry {
 	if e.model.len > 0 {
 		es << ascii_entry(272, e.model)
 	}
-	es << short_entry(274, 1) // Orientation: кадр уже повёрнут
+	es << short_entry(274, e.orientation) // 1 - кадр уже повёрнут
 	if e.software.len > 0 {
 		es << ascii_entry(305, e.software)
 	}
