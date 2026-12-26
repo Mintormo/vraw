@@ -4,6 +4,7 @@ module main
 // сайдкар неоткрытого кадра и в открытый кадр, файлы пресетов.
 import os
 import math
+import json2
 import vgui
 import pipeline
 
@@ -62,6 +63,25 @@ fn test_merge_groups() {
 	assert m.curve_pts[1][1].y == f32(0.6)
 	// Неизвестная группа ничего не делает
 	assert side_state(merge_groups(dst, src, ['nope'])) == side_state(dst)
+}
+
+fn test_tone_copy_keeps_camera_curve() {
+	mut src := neutral_edit()
+	src.params.curve = []f32{len: 256, init: f32(index) * 0.5}
+	src.use_curve = true
+	dst := merge_groups(neutral_edit(), src, ['tone'])
+	assert dst.camera_curve.len == 256
+	assert dst.camera_curve[128] == 64
+	round := edit_state(json2.decode[SideState](json2.encode(side_state(dst)))!)!
+	assert round.camera_curve == dst.camera_curve
+	// Приоритет у перенесённой кривой, даже если у целевого кадра другая.
+	derived := with_derived(dst, CamLook{curve: []f32{len: 256, init: 200}}, pipeline.CamColor{})
+	assert derived.params.curve[128] == 64
+	// Старый путь без явной кривой по-прежнему использует JPEG текущего кадра.
+	mut old := neutral_edit()
+	old.use_curve = true
+	old_derived := with_derived(old, CamLook{curve: []f32{len: 256, init: 123}}, pipeline.CamColor{})
+	assert old_derived.params.curve[128] == 123
 }
 
 fn test_paste_to_file_new_and_existing() {

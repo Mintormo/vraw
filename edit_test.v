@@ -209,7 +209,8 @@ fn side_v1_text(history []HistEntry, pos int, mark Mark) string {
 			state: side_state(h.state)
 		}
 	}
-	return json2.encode(f, prettify: true, indent_string: '  ')
+	// Версия 1 не знала о поле camera_curve.
+	return json2.encode(f, prettify: true, indent_string: '  ').replace('  "camera_curve": [],\n', '')
 }
 
 fn test_no_file_without_edits() {

@@ -28,6 +28,9 @@ mut:
 	// виньетирование - и без профиля, и поверх него
 	lman lens.Manual
 	use_curve bool = true // «как JPEG камеры» - основа профиля (profile.v)
+	// Камерная кривая, явно скопированная с другого кадра. Пусто - брать
+	// кривую из встроенного JPEG этого кадра.
+	camera_curve []f32
 	// стиль поверх (pipeline.style_keys; '' - нет); params.style -
 	// производное (with_derived)
 	profile string
@@ -76,6 +79,7 @@ fn (e EditState) clone() EditState {
 	c.params.curve = e.params.curve.clone()
 	c.params.cam_hue = e.params.cam_hue.clone()
 	c.params.cam_hsat = e.params.cam_hsat.clone()
+	c.camera_curve = e.camera_curve.clone()
 	c.params.tc_rgb = e.params.tc_rgb.clone()
 	c.params.tc_r = e.params.tc_r.clone()
 	c.params.tc_g = e.params.tc_g.clone()

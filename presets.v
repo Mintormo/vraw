@@ -74,6 +74,13 @@ fn merge_groups(dst EditState, src EditState, groups []string) EditState {
 				e.params.sh_highlights = s.params.sh_highlights
 				e.use_curve = s.use_curve
 				e.profile = s.profile
+				// Профиль «Как JPEG» обычно пересчитывается для каждого кадра.
+				// При переносе тона сохраняем готовую кривую источника.
+				e.camera_curve = if s.use_curve && s.params.curve.len == 256 {
+					s.params.curve.clone()
+				} else {
+					[]f32{}
+				}
 			}
 			'color' {
 				e.wb_mode = s.wb_mode

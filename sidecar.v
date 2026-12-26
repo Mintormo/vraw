@@ -60,6 +60,8 @@ struct SideState {
 	curves        [][]vgui.CurvePoint // точки кривых RGB, R, G, B
 	lens_corr     bool
 	use_curve     bool
+	// Явно скопированная камерная кривая. Пусто - производная от JPEG кадра.
+	camera_curve  []f32
 	profile       string // стиль проявки (в старых файлах нет - без стиля)
 	nr            []f32 // импульсный, яркостный, цветовой, ореолы
 	// Баланс белого и резкость (в старых файлах нет: '' - «как снято»,
@@ -479,7 +481,8 @@ fn (s SideState) validate() ! {
 	if s.eq.len != 5 || s.hsl_hue.len != 8 || s.hsl_sat.len != 8 || s.hsl_lum.len != 8
 		|| s.nr.len != 4 || s.curves.len != 4 || (s.crop.len != 0 && s.crop.len != 4)
 		|| (s.grade.len != 0 && s.grade.len != 3 * pipeline.grade_zones)
-		|| (s.bw_mix.len != 0 && s.bw_mix.len != 8) {
+		|| (s.bw_mix.len != 0 && s.bw_mix.len != 8)
+		|| (s.camera_curve.len != 0 && s.camera_curve.len != 256) {
 		return error(i18n.tr('неверный размер массивов настроек'))
 	}
 	// С допуском: доли у края кадра - 1 ± погрешность f32
@@ -543,6 +546,7 @@ fn side_state(e EditState) SideState {
 		curves:        e.curve_pts.map(it.clone())
 		lens_corr:     e.lens_corr
 		use_curve:     e.use_curve
+		camera_curve:  e.camera_curve.clone()
 		profile:       e.profile
 		nr:            e.nr[..].clone()
 		wb_mode:       e.wb_mode
@@ -685,6 +689,7 @@ fn edit_state(s SideState) !EditState {
 		}
 		lens_corr: s.lens_corr
 		use_curve: s.use_curve
+		camera_curve: s.camera_curve.clone()
 		profile:   if s.profile in pipeline.style_keys { s.profile } else { '' }
 		wb_mode:   s.wb_mode
 		wb_temp:   s.wb_temp
@@ -789,6 +794,7 @@ fn side_defaults() SideState {
 		hsl_sat:      []f32{len: 8}
 		hsl_lum:      []f32{len: 8}
 		curves:       [][]vgui.CurvePoint{len: 4, init: identity_curve()}
+		camera_curve: []f32{}
 		lens_corr:    true
 		use_curve:    true
 		nr:           []f32{len: 4}
@@ -814,6 +820,11 @@ fn side_defaults() SideState {
 fn side_obj(s SideState) map[string]json2.Any {
 	a := json2.decode[json2.Any](json2.encode(s)) or { return map[string]json2.Any{} }
 	mut m := round_any(a).as_map()
+	// Пустая кривая не является настройкой и не должна раздувать старые
+	// сайдкары. Непустая записывается только после явного копирования.
+	if s.camera_curve.len == 0 {
+		m.delete('camera_curve')
+	}
 	if c := m['curves'] {
 		mut cs := []json2.Any{}
 		for pts in c.as_array() {
@@ -994,7 +1005,40 @@ fn decode_sidecar(text string) !LoadedSidecar {
 // поля; отсутствующие поля - нули (их читает edit_state, как в старых
 // файлах)
 fn decode_sidecar_v1(text string) !LoadedSidecar {
-	f := json2.decode[SideFile](text) or { return error(i18n.tr('не JSON сайдкара vraw')) }
+	// camera_curve в старом v1 был производным полем и мог иметь любой
+	// размер. Удаляем его до разбора нового SideState, где поле валидируется.
+	mut root := (json2.decode[json2.Any](text) or {
+		return error(i18n.tr('не JSON сайдкара vraw'))
+	}).as_map().clone()
+	if state := root['state'] {
+		if state is map[string]json2.Any {
+			mut sm := state.clone()
+			sm.delete('camera_curve')
+			root['state'] = json2.Any(sm)
+		}
+	}
+	if history := root['history'] {
+		if history is []json2.Any {
+			mut hs := history.clone()
+			for i, item in hs {
+				if item is map[string]json2.Any {
+					mut hm := item.clone()
+					if st := hm['state'] {
+						if st is map[string]json2.Any {
+							mut sm := st.clone()
+							sm.delete('camera_curve')
+							hm['state'] = json2.Any(sm)
+						}
+					}
+					hs[i] = json2.Any(hm)
+				}
+			}
+			root['history'] = json2.Any(hs)
+		}
+	}
+	f := json2.decode[SideFile](json2.encode(json2.Any(root))) or {
+		return error(i18n.tr('не JSON сайдкара vraw'))
+	}
 	if f.history.len == 0 || f.current < 0 || f.current >= f.history.len {
 		return error(i18n.tr('пустая или испорченная история'))
 	}
@@ -1234,7 +1278,10 @@ fn clampf(v f32, lo f32, hi f32) f32 {
 // сравнение с живым st.edit (record) всегда давало бы «изменилось».
 fn with_derived(e EditState, look CamLook, cam pipeline.CamColor) EditState {
 	mut d := e.clone()
-	d.params.curve = if e.use_curve { look.curve.clone() } else { []f32{} }
+	curve := if e.camera_curve.len == 256 { e.camera_curve } else { look.curve }
+	d.params.curve = if e.use_curve { curve.clone() } else { []f32{} }
+	// Цветовая подгонка относится к исходному JPEG. Для скопированной
+	// кривой оставляем цвет текущего кадра, если у него есть JPEG.
 	d.params.cam_sat = if e.use_curve && look.curve.len > 0 { look.sat } else { f32(1) }
 	d.params.cam_hue = if e.use_curve && look.curve.len > 0 { look.hue.clone() } else { []f32{} }
 	d.params.cam_hsat = if e.use_curve && look.curve.len > 0 { look.hsat.clone() } else { []f32{} }
